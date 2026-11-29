@@ -79,7 +79,7 @@
   "헐 시티": "Hull City",
   "맨체스터 시티": "Manchester City",
   "입스위치 타운": "Ipswich Town",
-  "비야레알": "Villarreal CF",
+  "비야레알": "Villarreal",
   "엘체": "Elche CF",
   "덴하흐": "ADO Den Haag",
   "에인트호벤": "PSV Eindhoven",
@@ -232,7 +232,7 @@
   "스타드 렌 FC": "Stade Rennais FC",
   "원주DB": "Wonju DB Promy",
   "대구 한국가스공사": "Daegu KOGAS Pegasus",
-  "AC몬차": "Monza",
+  "AC몬차": "AC Monza",
   "칼리아리칼초": "Cagliari Calcio",
   "토트넘": "Tottenham Hotspur",
   "코번트리 시티": "Coventry City",
@@ -937,5 +937,7 @@
   "SC 헤렌벤": "SC Heerenveen",
   "헐 시티 AFC": "Hull City",
   "토트넘 홋스퍼": "Tottenham Hotspur",
-  "사수올로 칼치오": "Sassuolo"
+  "사수올로 칼치오": "Sassuolo",
+  "FC 즈볼레": "PEC Zwolle",
+  "보루시아 도르트문트": "Borussia Dortmund"
 }

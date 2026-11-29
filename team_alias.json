@@ -50,7 +50,7 @@
   "RCD 에스파뇰": "Espanyol",
   "AT 마드리드": "Atletico Madrid",
   "베네치아 FC": "Venezia FC",
-  "SSC 나폴리": "SSC Napoli",
+  "SSC 나폴리": "Napoli",
   "우니온베를린": "Union Berlin",
   "도르트문트": "Borussia Dortmund",
   "함부르크": "Hamburger SV",
@@ -105,7 +105,7 @@
   "제노아": "Genoa",
   "트루아 AC": "ESTAC Troyes",
   "RC 랑스": "RC Lens",
-  "발렌시아": "Valencia CF",
+  "발렌시아": "Valencia",
   "아틀레틱 빌바오": "Athletic Club",
   "스파르타 로테르담": "Sparta Rotterdam",
   "빌럼 II": "Willem II",
@@ -183,7 +183,7 @@
   "크리스탈 팰리스 FC": "Crystal Palace",
   "리즈 유나이티드 AFC": "Leeds United",
   "맨체스터 유나이티드": "Manchester United",
-  "AC 피오렌티나": "ACF Fiorentina",
+  "AC 피오렌티나": "Fiorentina",
   "코모 1907": "Como 1907",
   "앙제 SCO": "Angers SCO",
   "올랭피크 드 마르세유": "Olympique de Marseille",
@@ -932,5 +932,10 @@
   "아카데미쿠 비제우": "Academico de Viseu",
   "필라델피아 유니온": "Philadelphia Union",
   "내슈빌": "Nashville SC",
-  "세인트루이스 시티": "St. Louis City SC"
+  "세인트루이스 시티": "St. Louis City SC",
+  "ADO 덴하흐": "ADO Den Haag",
+  "SC 헤렌벤": "SC Heerenveen",
+  "헐 시티 AFC": "Hull City",
+  "토트넘 홋스퍼": "Tottenham Hotspur",
+  "사수올로 칼치오": "Sassuolo"
 }

@@ -36253,22 +36253,22 @@
     "title": "[세리에A 1경기 프리뷰] 칼리아리 vs AC밀란"
   },
   "ls1244197": {
-    "at": "2026-11-30 22:32",
+    "at": "2026-11-30 22:40",
     "board": "ls_basketball",
-    "status": "묶음 나눔 - 경기 2개",
+    "status": "묶음 나눔 - 경기 0개",
     "tries": 1,
     "subs": [
       "ls1244197-g1",
       "ls1244197-g2"
     ],
-    "resplits": 0
+    "resplits": 1
   },
   "ls1244197-g1": {
     "at": "2026-11-30 22:32",
     "board": "ls_basketball",
     "tries": 2,
     "match_keys": [],
-    "status": "경기 확인 실패 - 게시 안 함",
+    "status": "다시 나눔 - 새 글로 대신",
     "title": "[농구 월드컵 6경기] 핀란드 vs 에스토니아 · 헝가리 vs 슬로베니아 · 이스라엘 vs 라트비아 · 독일 vs 폴란드 · 크로아티아 vs 네덜란드 · 프랑스 vs 스웨덴 핵심 정리",
     "no_kickoff": [
       "핀란드 vs 에스토니아",
@@ -36285,7 +36285,7 @@
     "board": "ls_basketball",
     "tries": 2,
     "match_keys": [],
-    "status": "경기 확인 실패 - 게시 안 함",
+    "status": "다시 나눔 - 새 글로 대신",
     "title": "[농구 월드컵 3경기] 칠레 vs 도미니카공화국 · 브라질 vs 멕시코 · 콜롬비아 vs 미국 핵심 정리",
     "no_kickoff": [
       "칠레 vs 도미니카공화국",

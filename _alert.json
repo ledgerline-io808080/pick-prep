@@ -1,19 +1,19 @@
 {
-  "at": "2026-12-02 06:06",
+  "at": "2026-12-02 06:14",
   "rows": [
     {
       "aid": "321878",
       "board": "dolharbang",
       "status": "경기 확인 실패 - 게시 안 함",
       "tries": 2,
-      "title": "[NBA] 휴스턴 vs 토론토 선발 매치업"
+      "title": "[NBA] 휴스턴 vs 토론토 매치업"
     },
     {
       "aid": "ls241556",
       "board": "ls_volleyball",
       "status": "경기 확인 실패 - 게시 안 함",
       "tries": 2,
-      "title": "[V-리그 남자 외 조합] KB손해보험 vs 우리카드 외 1경기"
+      "title": "[V-리그 남자 외 조합] KB손해보험 vs 우리카드 외 1경기 분석"
     }
   ]
 }

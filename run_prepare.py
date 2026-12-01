@@ -150,6 +150,15 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
     if sport != "football" and not group and any(w in head for w in LEAGUE_SEEN + tuple(ls)):
         return title
     lg = "·".join(ls)
+    if combo and not group:  # 2026-12-01 제프: 조합 글 제목이 길면 목록에서 잘림 → 리그는 '○○ 외', 경기는 '첫 경기 외 N경기'로 줄임
+        parts = [p.strip() for p in re.split(r"\s+·\s+", rest) if p.strip()]
+        base_len = len(lg) + len(rest) + 10
+        if len(parts) >= 2 and base_len > 42:
+            tm = re.search(r"\s+(핵심 정리|분석)$", parts[-1])
+            tail = tm.group(0) if tm else ""
+            rest = f"{parts[0]} 외 {len(parts) - 1}경기{tail}"
+            if len(ls) > 1:
+                lg = f"{ls[0]} 외"
     if group:
         tag = f"[{lg} {group}경기 프리뷰]" if style == "C" else f"[{lg} {group}경기]"
     elif style == "C":

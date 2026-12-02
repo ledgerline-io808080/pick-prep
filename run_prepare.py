@@ -52,6 +52,9 @@ RETRY = {"대조 불일치", "다시 쓰기 실패", "경기 확인 실패 - 게
 MAX_TRIES = 24  # 경기 시작 전까지 계속 다시 (2026-10-17 버그 나도 될 때까지). 경기 시작 시각이 지났으면 그때 멈춤, 오늘·어제 글만 봄
 CHECK_FAIL = "경기 확인 실패 - 게시 안 함"
 CHECK_TRIES = 8  # 경기 시간을 8번 못 찾으면 그만 (묶음 글은 8번 나누면 그만)
+# 결론이 난 상태 — 묶음 글을 다시 나눌 때 이 경기들은 빼고 나눔
+FINAL = {"전달 완료", "빅리그 아님 - 게시 안 함", "중복 경기 - 게시 안 함", "경기 종료 - 게시 안 함", "종목 불일치 - 게시 안 함",
+         "경기 수 많음 - 게시 안 함"}
 
 
 def should_skip(v, done=None):
@@ -260,8 +263,12 @@ def split_bundle(aid, board, done):
     with open(pk, "w", encoding="utf-8") as f:
         json.dump(posted, f)
     prev = done.get(aid, {})
-    exclude = sorted({x for s in prev.get("subs", []) for x in done.get(s, {}).get("no_kickoff", [])})
-    ex = os.path.join(HERE, "글", aid, "exclude.json")  # 경기 시간을 못 찾은 경기는 빼고 나눔
+    exclude = {x for s in prev.get("subs", []) for x in done.get(s, {}).get("no_kickoff", [])}
+    labels = dict(prev.get("labels", {}))  # 나눈 글 번호 → 그 글에 든 경기 ('홈 vs 원정')
+    # 다시 나눌 때는 실패한 경기만: 이미 결론이 난 경기는 빼고 나눔 (2026-12-03 버그: 1경기 대조 불일치 때문에 39경기 묶음 전체를 4번 다시 처리)
+    exclude |= {x for s, xs in labels.items() if done.get(s, {}).get("status") in FINAL for x in xs}
+    exclude = sorted(exclude)
+    ex = os.path.join(HERE, "글", aid, "exclude.json")  # 경기 시간을 못 찾은 경기·결론이 난 경기는 빼고 나눔
     with open(ex, "w", encoding="utf-8") as f:
         json.dump(exclude, f, ensure_ascii=False)
     resplits = prev.get("resplits", 0) + (1 if prev.get("subs") else 0)
@@ -270,15 +277,56 @@ def split_bundle(aid, board, done):
                     f"[{aid}] 묶음 글 경기별로 나누기")
     subs = re.findall(r"\+ \[([\w-]+-g?\d+)\]", out)  # 잡리그 묶음(-g1)도 (2026-10-18 버그: 묶음 글이 안 올라감)
     if code == 0:
+        labels.update(sub_labels(out))
         for s in prev.get("subs", []):  # 이전에 나눈 실패 글은 새로 나눈 글로 대신함
             if not should_skip(done.get(s)):  # 기록 없는 나눈 글도 (2026-10-18 버그: 기록 없는 글 때문에 묶음을 계속 다시 나눔)
                 done.setdefault(s, {"board": board["key"]})["status"] = "다시 나눔 - 새 글로 대신"
     done[aid] = {"at": datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "board": board["key"],
                  "status": f"묶음 나눔 - 경기 {len(subs)}개" if code == 0 else "가져오기 실패 - 건너뜀",
                  "tries": prev.get("tries", 0) + (0 if code == 0 else 1),
-                 "subs": (prev.get("subs", []) + subs) if code == 0 else prev.get("subs", []), "resplits": resplits}
+                 "subs": (prev.get("subs", []) + subs) if code == 0 else prev.get("subs", []), "resplits": resplits,
+                 "labels": labels}
     save_done(done)
     return subs
+
+
+def sub_labels(out):
+    """split_bundle.py 출력 '+ [번호] 홈 vs 원정 (시각)' / '+ [번호] 리그 묶음 N경기: a vs b, c vs d' → {번호: [경기]}."""
+    found = {}
+    for sub, text in re.findall(r"\+ \[([\w-]+-g?\d+)\] (.+)", out):
+        g = re.match(r".*? 묶음 \d+경기: (.+)$", text)
+        if g:
+            found[sub] = [x.strip() for x in g.group(1).split(", ") if " vs " in x]
+        else:
+            found[sub] = [re.sub(r"\s*\(\d\d-\d\dT[\d:]+\)\s*$", "", text).strip()]
+    return found
+
+
+def is_target(post, m, mk):
+    """축구 게시 대상인지: 유럽 빅리그·UEFA·대표팀 대회·손흥민·메시 경기."""
+    return bool(is_big_match(mk) or is_uefa_title(post.get("title")) or intl_ok(post.get("title"), m.get("home"), m.get("away"))
+                or star_game(m.get("home"), m.get("away"), m.get("home_en"), m.get("away_en")))
+
+
+def off_target(aid, folder, board):
+    """대조 불일치 글이 애초에 게시 대상이 아닌 축구 경기인지. 경기·리그를 실제로 찾았을 때만 True (못 찾으면 계속 재시도)."""
+    if board.get("sport", "football") != "football" or is_group(folder):
+        return False
+    try:
+        with open(os.path.join(HERE, folder, "post.json"), encoding="utf-8") as f:
+            post = json.load(f)
+        run(["h2h.py", folder, "--sport", "football"], f"[{aid}] 대조 불일치 → 게시 대상 경기인지 확인")
+        for i, m in enumerate(post.get("matches", []), 1):
+            mp = os.path.join(HERE, folder, f"match_{i}.json")
+            if not os.path.exists(mp):
+                continue
+            with open(mp, encoding="utf-8") as f:
+                mk = json.load(f)
+            if mk.get("kickoff_kst") and (mk.get("league_ko") or mk.get("league")) and not is_target(post, m, mk):
+                return True
+    except Exception as e:
+        print(f"  [대상 확인 실패] {str(e)[:80]}")
+    return False
 
 
 QUEUE = os.path.join(HERE, "queue")  # 완성된 글을 비공개 쪽으로 넘기는 폴더 (워크플로가 queue 가지에 올림)
@@ -338,6 +386,9 @@ def process(aid, submit, done, board, reuse=False):
                     result["status"] = "경기 수 많음 - 게시 안 함"
             except Exception:
                 pass
+            if result["status"] == "대조 불일치" and off_target(aid, folder, board):  # 어차피 안 올릴 경기는 재시도하지 않음 (2026-12-03)
+                result["status"] = "빅리그 아님 - 게시 안 함"
+                print(f"\n[{aid}] 유럽 빅리그·손흥민·메시 경기가 아니라 다시 시도하지 않습니다")
             done[aid] = result
             return result
 
@@ -357,7 +408,7 @@ def process(aid, submit, done, board, reuse=False):
         for i, m in enumerate(post.get("matches", []), 1):
             mp = os.path.join(HERE, folder, f"match_{i}.json")
             mk = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
-            if not (is_big_match(mk) or is_uefa_title(post.get("title")) or intl_ok(post.get("title"), m.get("home"), m.get("away")) or star_game(m.get("home"), m.get("away"), m.get("home_en"), m.get("away_en"))):
+            if not is_target(post, m, mk):
                 result.update(status="빅리그 아님 - 게시 안 함", title=post.get("title", ""))
                 done[aid] = result
                 print(f"\n[{aid}] {m.get('home')} vs {m.get('away')} ({mk.get('league_ko') or mk.get('league') or '리그 모름'}): "

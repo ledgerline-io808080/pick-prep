@@ -87,7 +87,7 @@ def main():
         p = sys.argv[sys.argv.index("--posted") + 1]
         if os.path.exists(p):
             posted = set(json.load(open(p, encoding="utf-8")))
-    exclude = []  # 지난번 경기 시간을 어디서도 못 찾은 경기 (2026-10-20: 이 경기만 빼고 나머지는 올림)
+    exclude = []  # 지난번 경기 시간을 어디서도 못 찾은 경기 (2026-10-20: 이 경기만 빼고 나머지는 올림) + 이미 결론이 난 경기 (2026-12-03)
     if "--exclude" in sys.argv:
         p = sys.argv[sys.argv.index("--exclude") + 1]
         if os.path.exists(p):
@@ -126,7 +126,7 @@ def main():
         label = f"{m['home']} vs {m['away']}"
         hn, an = norm(m["home"]), norm(m["away"])
         if any((hn in eh or eh in hn) and (an in ea or ea in an) for eh, ea in exclude if eh and ea):
-            print(f"  [건너뜀] {label}: 경기 시간을 확인하지 못한 경기")
+            print(f"  [건너뜀] {label}: 이미 처리했거나 경기 시간을 확인하지 못한 경기")
             continue
         g = None
         naver_err = False  # 네이버 응답 없음 (2026-10-31: 네이버 장애로 첼시-맨유 등 빅리그 14경기가 '리그 모름'으로 통째로 빠짐)

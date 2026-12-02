@@ -50,6 +50,8 @@ def run(args, label):
 # 실패한 글 자동 재실행 (2026-10-17 버그 나면 다시 돌려서 누락 없이) — 경기 시작 전이면 다음 실행 때 다시, 최대 3번
 RETRY = {"대조 불일치", "다시 쓰기 실패", "경기 확인 실패 - 게시 안 함", "게시 실패", "가져오기 실패 - 건너뜀", "중복 경기 일부 - 다시 나눔"}
 MAX_TRIES = 24  # 경기 시작 전까지 계속 다시 (2026-10-17 버그 나도 될 때까지). 경기 시작 시각이 지났으면 그때 멈춤, 오늘·어제 글만 봄
+CHECK_FAIL = "경기 확인 실패 - 게시 안 함"
+CHECK_TRIES = 8  # 경기 시간을 8번 못 찾으면 그만 (묶음 글은 8번 나누면 그만)
 
 
 def should_skip(v, done=None):
@@ -58,10 +60,14 @@ def should_skip(v, done=None):
         return False
     if done is not None and v.get("subs") and v.get("status", "").startswith("묶음 나눔"):
         # 나눈 글 중 다시 할 글이 있으면 묶음을 다시 나눠서 처리 (2026-10-18 버그: 나눈 글 실패가 재시도 안 됨)
-        return v.get("resplits", 0) >= MAX_TRIES or all(should_skip(done.get(s)) for s in v["subs"])
+        # 다시 나누면 새 번호라 나눈 글의 tries 가 늘 1 → 경기 확인 실패는 나눈 횟수로 셈 (2026-12-02 버그: 24번까지 다시 나눔)
+        n = v.get("resplits", 0)
+        check_over = n + 1 >= CHECK_TRIES
+        return n >= MAX_TRIES or all(should_skip(done.get(s)) or (check_over and (done.get(s) or {}).get("status") == CHECK_FAIL)
+                                     for s in v["subs"])
     if v.get("status") in ("미리보기", "미리보기 실패"):
         return False
-    if v.get("status") == "경기 확인 실패 - 게시 안 함" and v.get("tries", 1) >= 8:
+    if v.get("status") == CHECK_FAIL and v.get("tries", 1) >= CHECK_TRIES:
         return True  # 경기 시간을 8번(약 4시간) 못 찾으면 그만 (2026-10-29: 21번까지 다시 쓰기를 반복해 Claude 사용량 낭비)
     if v.get("status") in RETRY and v.get("tries", 1) < MAX_TRIES:
         ko = v.get("kickoff_kst")

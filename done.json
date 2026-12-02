@@ -38157,5 +38157,18 @@
       "naver:daum80109890",
       "naver:daum80109891"
     ]
+  },
+  "ls1244240": {
+    "at": "2026-12-02 12:30",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-02T19:00|BNK썸|하나은행",
+      "naver:daum80110904"
+    ],
+    "kickoff": "12/2(수) 19:00 KST",
+    "kickoff_kst": "2026-12-02T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 하나은행 vs BNK썸 핵심 정리"
   }
 }

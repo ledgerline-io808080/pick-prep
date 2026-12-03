@@ -39,7 +39,7 @@ PROMPT = """\
 {numbered}
 """
 
-from big_league import is_big_naver, star_game, intl_ok
+from big_league import is_big_naver, star_game, intl_ok, clearly_not_big
 
 GROUP_MAX = 6  # 잡리그 묶음 글 한 개에 최대 경기 수
 # 주요 리그 = 경기별로 따로 올림, 그 밖(잡리그)은 리그별 묶음 글 (2026-10-17 )
@@ -141,6 +141,12 @@ def main():
                 continue
             if any(f"naver:{x}" in posted for x in [g["gameId"]] + h2h.naver_replaced(g)):
                 print(f"  [건너뜀] {label}: 이미 올린 경기")
+                continue
+        if sport == "football" and not g:  # 2026-12-03: 올리지 않는 리그가 머리줄로 확실하면 다시 쓰기 전에 거름(Claude 사용량)
+            heads = [src_league(seg)] + [ln.strip() for ln in seg[:2]]
+            bad = clearly_not_big(heads, m.get("home"), m.get("away"))
+            if bad:
+                print(f"  [건너뜀] {label}: 올리지 않는 리그 ({bad}) → 다시 쓰기 전에 거름")
                 continue
         hold = sport == "football" and not g  # 네이버 응답 없음·네이버에 없는 팀 이름(빌럼II 등)은 리그 판정을 경기별 처리(ESPN)에 맡김 — 2026-11-07 에레디비시 빌럼II-즈볼레가 '리그 모름'으로 빠짐
         if hold:

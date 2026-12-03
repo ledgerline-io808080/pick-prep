@@ -60,6 +60,27 @@ def intl_ok(text, home="", away=""):
     return False
 
 
+# 2026-12-03 제프: 올리지 않는 리그(브라질·컵대회 등)는 글을 다시 쓰기 전에 거름(Claude 사용량 줄이기).
+# 원문 경기 머리줄(짧은 줄)에 아래 이름이 있고, 올리는 경우(유럽·북중미 대회, 예선, 손흥민·메시 등)가 아닐 때만 거름. 애매하면 거르지 않음.
+NOT_BIG_HEAD = ["브라질", "아르헨", "멕시코", "리가MX", "리가 MX", "콜롬비아", "칠레", "페루", "J리그", "J1", "J2", "J3", "일왕배",
+                "호주", "A리그", "중국", "튀르키예", "터키", "스위스", "덴마크", "노르웨이", "스웨덴", "러시아", "우크라이나",
+                "벨기에", "그리스", "스코틀랜드", "오스트리아", "폴란드", "크로아티아", "체코", "사우디", "카타르 스타스",
+                "FA컵", "FA 컵", "국왕컵", "DFB", "코파 이탈리아", "코파 델", "리그컵", "카라바오"]
+
+
+def clearly_not_big(heads, home="", away=""):
+    """머리줄(heads: 경기 머리 짧은 줄들)로 보아 올리지 않는 리그가 확실하면 그 이름, 아니면 빈 문자열"""
+    text = " ".join(h for h in heads if h and len(h) <= 45)
+    if not text or intl_ok(text, home, away) or is_acl(text) or is_uefa_title(text) or star_game(home, away):
+        return ""
+    if any(n in text for n in BIG_NAMES) or "해외축구" in text:
+        return ""
+    for w in NOT_BIG_HEAD:
+        if w in text:
+            return w
+    return ""
+
+
 def is_acl(s):
     """AFC(아시아) 챔피언스리그 계열 이름인지 (한글·영문·네이버 이름 모두, 2026-11-04)"""
     s = s or ""

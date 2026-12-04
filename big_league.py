@@ -64,18 +64,17 @@ def intl_ok(text, home="", away=""):
 # 원문 경기 머리줄(짧은 줄)에 아래 이름이 있고, 올리는 경우(유럽·북중미 대회, 예선, 손흥민·메시 등)가 아닐 때만 거름. 애매하면 거르지 않음.
 NOT_BIG_HEAD = ["브라질", "아르헨", "멕시코", "리가MX", "리가 MX", "콜롬비아", "칠레", "페루", "J리그", "J1", "J2", "J3", "일왕배",
                 "호주", "A리그", "중국", "튀르키예", "터키", "스위스", "덴마크", "노르웨이", "스웨덴", "러시아", "우크라이나",
-                "벨기에", "그리스", "스코틀랜드", "오스트리아", "폴란드", "크로아티아", "체코", "사우디", "카타르 스타스",
+                "벨기에", "그리스", "태국", "베트남", "인도네시아", "말레이", "우즈베키", "스코틀랜드", "오스트리아", "폴란드", "크로아티아", "체코", "사우디", "카타르 스타스",
                 "FA컵", "FA 컵", "국왕컵", "DFB", "코파 이탈리아", "코파 델", "리그컵", "카라바오"]
 
 
 def clearly_not_big(heads, home="", away=""):
     """머리줄(heads: 경기 머리 짧은 줄들)로 보아 올리지 않는 리그가 확실하면 그 이름, 아니면 빈 문자열"""
     text = " ".join(h for h in heads if h and len(h) <= 45)
-    if not text or intl_ok(text, home, away) or is_acl(text) or is_uefa_title(text) or star_game(home, away):
+    korea = any(("대한민국" in (x or "")) or (x or "") == "한국" for x in (home, away))
+    if not text or korea or intl_ok(text, home, away) or is_acl(text) or is_uefa_title(text) or star_game(home, away):
         return ""
-    if any(n in text for n in BIG_NAMES) or "해외축구" in text:
-        return ""
-    for w in NOT_BIG_HEAD:
+    for w in NOT_BIG_HEAD:  # 나라·컵 이름이 있으면 '프리미어리그'가 같이 있어도 다른 나라 리그 (예: 러시아 프리미어리그)
         if w in text:
             return w
     return ""

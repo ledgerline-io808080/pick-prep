@@ -30,10 +30,11 @@ PROMPT = """\
 - 여러 경기에 공통인 머리말(리그 이름·날짜 등)은 "common" 에 줄 번호 목록으로.
 - home/away 는 원문에 쓰인 팀 이름 글자 그대로 (원문이 홈/원정을 안 밝히면 먼저 나온 팀이 home).
 - pick 은 그 경기 추천 픽을 원문 글자 그대로.
+- league 는 이 경기의 리그·대회 이름 (원문에 있으면 원문 그대로, 없으면 팀 이름으로 확실히 알 때만 한국어로, 애매하면 빈 문자열).
 - 광고·문의·이벤트 줄은 어느 범위에도 넣지 않는다.
 
 출력은 JSON 하나만:
-{{"common": [줄번호…], "matches": [{{"home": "...", "away": "...", "start": 시작줄번호, "end": 끝줄번호, "pick": "..."}}]}}
+{{"common": [줄번호…], "matches": [{{"home": "...", "away": "...", "league": "...", "start": 시작줄번호, "end": 끝줄번호, "pick": "..."}}]}}
 
 [원문]
 {numbered}
@@ -143,7 +144,7 @@ def main():
                 print(f"  [건너뜀] {label}: 이미 올린 경기")
                 continue
         if sport == "football" and not g:  # 2026-12-03: 올리지 않는 리그가 머리줄로 확실하면 다시 쓰기 전에 거름(Claude 사용량)
-            heads = [src_league(seg)] + [ln.strip() for ln in seg[:2]]
+            heads = [src_league(seg), str(m.get("league") or "")] + [ln.strip() for ln in seg[:2]]
             bad = clearly_not_big(heads, m.get("home"), m.get("away"))
             if bad:
                 print(f"  [건너뜀] {label}: 올리지 않는 리그 ({bad}) → 다시 쓰기 전에 거름")

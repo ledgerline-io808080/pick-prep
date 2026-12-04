@@ -99,7 +99,7 @@
   "FC 바르셀로나": "FC Barcelona",
   "바이에른 뮌헨": "Bayern Munich",
   "RB 라이프치히": "RB Leipzig",
-  "SC 텔스타": "Telstar",
+  "SC 텔스타": "SC Telstar",
   "페예노르트 로테르담": "Feyenoord Rotterdam",
   "AS 로마": "AS Roma",
   "제노아": "Genoa",
@@ -524,7 +524,7 @@
   "에버턴": "Everton",
   "라요 바예카노": "Rayo Vallecano",
   "칼리아리 칼초": "Cagliari Calcio",
-  "볼로냐": "Bologna",
+  "볼로냐": "Bologna FC",
   "사수올로": "Sassuolo",
   "베르더 브레멘": "Werder Bremen",
   "에스파뇰": "Espanyol",
@@ -961,5 +961,7 @@
   "애들레이드 유나이티드": "Adelaide United",
   "BG 빠툼 유나이티드": "BG Pathum United",
   "풀럼 FC": "Fulham FC",
-  "수원 KT": "Suwon KT Sonicboom"
+  "수원 KT": "Suwon KT Sonicboom",
+  "SC 파더보른": "SC Paderborn 07",
+  "스포르팅 CP": "Sporting CP"
 }

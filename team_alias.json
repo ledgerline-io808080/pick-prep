@@ -80,7 +80,7 @@
   "맨체스터 시티": "Manchester City",
   "입스위치 타운": "Ipswich Town",
   "비야레알": "Villarreal",
-  "엘체": "Elche CF",
+  "엘체": "Elche",
   "덴하흐": "ADO Den Haag",
   "에인트호벤": "PSV Eindhoven",
   "윈난 유쿤": "Yunnan Yukun",
@@ -237,7 +237,7 @@
   "토트넘": "Tottenham Hotspur",
   "코번트리 시티": "Coventry City",
   "파르마": "Parma",
-  "토리노": "Torino FC",
+  "토리노": "Torino",
   "헤타페": "Getafe",
   "라요": "Rayo Vallecano",
   "라요바예카노": "Rayo Vallecano",
@@ -584,7 +584,7 @@
   "뉴잉글랜드": "New England Revolution",
   "S.로테르담": "Sparta Rotterdam",
   "에버튼": "Everton",
-  "오사수나": "CA Osasuna",
+  "오사수나": "Osasuna",
   "SL 벤피카": "SL Benfica",
   "FC 알베르카": "FC Alverca",
   "길 비센테": "Gil Vicente",
@@ -773,7 +773,7 @@
   "빌럼 II 틸뷔르흐": "Willem II Tilburg",
   "파리FC": "Paris FC",
   "앙제SCO": "Angers SCO",
-  "번리": "Burnley FC",
+  "번리": "Burnley",
   "블랙번": "Blackburn Rovers",
   "SV 베르더 브레멘": "SV Werder Bremen",
   "아탈란타 BC": "Atalanta BC",
@@ -975,5 +975,6 @@
   "브라이턴 & 호브 앨비언": "Brighton & Hove Albion",
   "르망 FC": "Le Mans FC",
   "CD 나시오날": "CD Nacional",
-  "FC 아루카": "FC Arouca"
+  "FC 아루카": "FC Arouca",
+  "고어헤드 이글스": "Go Ahead Eagles"
 }

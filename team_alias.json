@@ -117,7 +117,7 @@
   "스트라스부르": "Strasbourg",
   "파리생제르망": "Paris Saint-Germain",
   "필라델피아": "Philadelphia 76ers",
-  "샬럿": "Charlotte FC",
+  "샬럿": "Charlotte Hornets",
   "애틀랜타 유나이티드": "Atlanta United FC",
   "인터 마이애미 CF": "Inter Miami CF",
   "뉴잉글랜드 레볼루션": "New England Revolution",
@@ -791,7 +791,7 @@
   "알 와슬": "Al Wasl",
   "알 아인": "Al Ain",
   "에스테글랄": "Esteghlal",
-  "알쿠와 알자위야": "Al Kuwait",
+  "알쿠와 알자위야": "Al Quwa Al Jawiya",
   "알가라파": "Al-Gharafa",
   "알 이티하드": "Al Ittihad",
   "파흐타코르": "Pakhtakor",
@@ -982,5 +982,10 @@
   "올랭피크 마르세유": "Olympique de Marseille",
   "파크타코르 타슈켄트": "Pakhtakor Tashkent",
   "트락토르 사지": "Tractor Sazi",
-  "사수올로칼초": "Sassuolo"
+  "사수올로칼초": "Sassuolo",
+  "알샤말 SC": "Al Shamal SC",
+  "알 사드 SC": "Al Sadd SC",
+  "에스테그랄 FC": "Esteghlal FC",
+  "네프치 페르가나": "Neftchi Fergana",
+  "말라가 CF": "Malaga CF"
 }

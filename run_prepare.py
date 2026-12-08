@@ -103,6 +103,11 @@ def load_done():
     return {}
 
 
+def keep_alerted(prev):
+    """'막힘' 알림 표시는 다시 시도해 기록을 새로 써도 남김 (2026-12-08 버그: 재시도마다 지워져 10분마다 알림 메일)."""
+    return {"alerted": prev["alerted"]} if prev.get("alerted") else {}
+
+
 def save_done(done):
     with open(DONE_PATH, "w", encoding="utf-8") as f:
         json.dump(done, f, ensure_ascii=False, indent=2)
@@ -285,7 +290,7 @@ def split_bundle(aid, board, done):
                  "status": f"묶음 나눔 - 경기 {len(subs)}개" if code == 0 else "가져오기 실패 - 건너뜀",
                  "tries": prev.get("tries", 0) + (0 if code == 0 else 1),
                  "subs": (prev.get("subs", []) + subs) if code == 0 else prev.get("subs", []), "resplits": resplits,
-                 "labels": labels}
+                 "labels": labels, **keep_alerted(prev)}
     save_done(done)
     return subs
 
@@ -353,7 +358,7 @@ def process(aid, submit, done, board, reuse=False):
     folder = os.path.join("글", aid)
     prev = done.get(aid, {})
     result = {"at": datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "board": board["key"],
-              "tries": prev.get("tries", 0) + 1}
+              "tries": prev.get("tries", 0) + 1, **keep_alerted(prev)}
     if board.get("sport") not in SPORT_NAVER:
         print(f"\n[{aid}] [설정 오류] {board['name']}: 알 수 없는 종목 {board.get('sport')} → 게시 안 함")
         result["status"] = "설정 오류 - 게시 안 함"
@@ -753,7 +758,7 @@ def main():
                 if f"+ [{aid}]" not in o:  # 가져오기 실패도 기록해서 다음 실행 때 다시 (최대 3번)
                     prev = done.get(aid, {})
                     done[aid] = {"at": stamp, "board": board["key"], "status": "가져오기 실패 - 건너뜀",
-                                 "tries": prev.get("tries", 0) + 1}
+                                 "tries": prev.get("tries", 0) + 1, **keep_alerted(prev)}
                     save_done(done)
                     continue
             if is_bundle(aid):  # 3경기 이상 묶음 글 → 경기별로 나눠서 하나씩 (2026-10-17 무조건 게시)

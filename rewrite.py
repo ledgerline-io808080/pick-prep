@@ -226,7 +226,12 @@ def check(src, post):
         parts = [norm(m.get("pick", "")) for m in post.get("matches", [])]
         sep = lambda x: re.sub(r"[/+,·&]", "", x)
         joined = sep(norm(post.get("pick", "")))
-        if not (len(parts) > 1 and all(x and x in src_n for x in parts) and joined == sep("".join(parts))):
+        by_match = len(parts) > 1 and all(x and x in src_n for x in parts) and joined == sep("".join(parts))
+        # 원문 추천이 여러 줄(조합 2개)이라 " / " 로 이어 쓴 것: 각 조각이 원문의 한 줄 전체와 같으면 통과 (2026-12-08)
+        src_lines = {re.sub(r"^추천[-:：]?", "", norm(x)) for x in src.splitlines()}
+        segs = [norm(x) for x in post.get("pick", "").split("/")]
+        by_line = len(segs) > 1 and all(x and x in src_lines for x in segs)
+        if not (by_match or by_line):
             problems.append(f"추천이 원문과 다름: {post.get('pick')}")
     c = post.get("comment", "")
     if not c.strip():

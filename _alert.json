@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-06 06:24",
+  "at": "2026-12-08 14:37",
   "rows": [
     {
-      "aid": "322673",
-      "board": "dolharbang",
-      "status": "경기 확인 실패 - 게시 안 함",
-      "tries": 8,
-      "title": "[NBA 컵대회] 디트로이트 vs 보스턴 백코트 매치업"
+      "aid": "323049",
+      "board": "shotdol",
+      "status": "대조 불일치",
+      "tries": 2,
+      "title": ""
     }
   ]
 }

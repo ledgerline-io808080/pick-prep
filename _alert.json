@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-09 16:00",
+  "at": "2026-12-09 16:46",
   "rows": [
     {
-      "aid": "323255",
-      "board": "nongdal",
-      "status": "경기 확인 실패 - 게시 안 함",
+      "aid": "ls241653",
+      "board": "ls_volleyball",
+      "status": "가져오기 실패 - 건너뜀",
       "tries": 2,
-      "title": "[EASL 조합] 소노 vs 알바르크 도쿄 · 푸본 vs 나가사키 핵심 정리"
+      "title": ""
     }
   ]
 }

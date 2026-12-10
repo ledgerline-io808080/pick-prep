@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-09 16:46",
+  "at": "2026-12-11 01:24",
   "rows": [
     {
-      "aid": "ls241653",
-      "board": "ls_volleyball",
-      "status": "가져오기 실패 - 건너뜀",
+      "aid": "323553",
+      "board": "dolharbang",
+      "status": "경기 확인 실패 - 게시 안 함",
       "tries": 2,
-      "title": ""
+      "title": "[NBA] 마이애미 vs 클리블랜드 선발 매치업"
     }
   ]
 }

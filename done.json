@@ -45921,13 +45921,42 @@
     "title": "[V리그 프리뷰] 비엣텔 FC vs 하노이 FC"
   },
   "ls1244504": {
-    "at": "2026-12-11 15:08",
+    "at": "2026-12-11 15:19",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 1개",
+    "tries": 1,
+    "subs": [
+      "ls1244504-2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1244504-2": [
+        "삼성생명 vs KB스타즈"
+      ]
+    }
+  },
+  "ls1244504-2": {
+    "at": "2026-12-11 15:19",
     "board": "ls_basketball",
     "tries": 1,
-    "status": "중복 경기 일부 - 다시 나눔",
-    "title": "[KBL·WKBL 조합] 서울 SK vs 부산 KCC · 삼성생명 vs KB스타즈 핵심 정리",
-    "no_kickoff": [
-      "서울 SK vs 부산 KCC"
+    "match_keys": [
+      "2026-12-11T19:00|KB스타즈|삼성생명",
+      "naver:daum80110911"
+    ],
+    "kickoff": "12/11(금) 19:00 KST",
+    "kickoff_kst": "2026-12-11T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 삼성생명 vs KB스타즈 핵심 정리"
+  },
+  "323639": {
+    "at": "2026-12-11 15:20",
+    "board": "nongdal",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] SK vs KCC 핵심 정리",
+    "match_keys": [
+      "2026-12-11T19:00|KCC|SK",
+      "naver:daum80109272"
     ]
   }
 }

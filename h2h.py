@@ -503,7 +503,10 @@ def espn_match(m, article_time=None):
     hits = []
     m = dict(m)
     for k_ko, k_en in (("home", "home_en"), ("away", "away_en")):
-        m[k_en] = KO_ESPN.get(re.sub(r"\s+", "", m.get(k_ko, "")), m.get(k_en) or "")
+        ko_key = re.sub(r"\s+", "", m.get(k_ko, ""))
+        # 'FC 코펜하겐'처럼 앞 꼬리표가 붙은 이름도 찾음 (2026-12-11 버그: 코펜하겐 vs 루가노 경기 확인 실패로 못 올림)
+        ko_key = KO_ESPN.get(ko_key) and ko_key or re.sub(r"^(FC|F\.C\.|AFC|SC|AC|AS|CF|SK|FK|BK|IF|SV|RC|CD)", "", ko_key, flags=re.I)
+        m[k_en] = KO_ESPN.get(ko_key, m.get(k_en) or "")
     for k in range(-1, 4):  # ESPN 날짜는 미국 기준이라 하루 앞도 봄
         day = (start + datetime.timedelta(days=k)).strftime("%Y%m%d")
         evs, seen_ids = [], set()

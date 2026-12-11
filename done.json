@@ -45873,5 +45873,18 @@
     "tries": 1,
     "status": "빅리그 아님 - 게시 안 함",
     "title": "[A리그 프리뷰] 애들레이드 vs 맥아서FC"
+  },
+  "ls1244500": {
+    "at": "2026-12-11 13:18",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-11T19:00|부산KCC|서울SK",
+      "naver:daum80109272"
+    ],
+    "kickoff": "12/11(금) 19:00 KST",
+    "kickoff_kst": "2026-12-11T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 서울 SK vs 부산KCC 핵심 정리"
   }
 }

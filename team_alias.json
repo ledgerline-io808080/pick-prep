@@ -80,7 +80,7 @@
   "맨체스터 시티": "Manchester City",
   "입스위치 타운": "Ipswich Town",
   "비야레알": "Villarreal",
-  "엘체": "Elche",
+  "엘체": "Elche CF",
   "덴하흐": "ADO Den Haag",
   "에인트호벤": "PSV Eindhoven",
   "윈난 유쿤": "Yunnan Yukun",
@@ -226,7 +226,7 @@
   "올림피크 리옹": "Olympique Lyonnais",
   "OGC 니스": "OGC Nice",
   "레알 마드리드": "Real Madrid",
-  "세비야": "Sevilla",
+  "세비야": "Sevilla FC",
   "FC 신시내티": "FC Cincinnati",
   "콜럼버스 크루": "Columbus Crew",
   "스타드 렌 FC": "Stade Rennais FC",
@@ -548,7 +548,7 @@
   "흐로닝언": "FC Groningen",
   "크리스탈 팰리스": "Crystal Palace",
   "브라이튼": "Brighton & Hove Albion",
-  "프로시노네": "Frosinone",
+  "프로시노네": "Frosinone Calcio",
   "베네치아": "Venezia",
   "셀타 비고": "Celta Vigo",
   "툴루즈 FC": "Toulouse FC",
@@ -1049,5 +1049,7 @@
   "PFC 레프스키 소피아": "PFC Levski Sofia",
   "릴레스트룀 SK": "Lillestrøm SK",
   "신트 길로이세": "Union Saint-Gilloise",
-  "미옐뷔 AIF": "Midtjylland"
+  "미옐뷔 AIF": "Midtjylland",
+  "렉섬 FC": "Wrexham AFC",
+  "FC 아로카": "FC Arouca"
 }

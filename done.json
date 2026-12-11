@@ -45919,5 +45919,15 @@
     "tries": 1,
     "status": "빅리그 아님 - 게시 안 함",
     "title": "[V리그 프리뷰] 비엣텔 FC vs 하노이 FC"
+  },
+  "ls1244504": {
+    "at": "2026-12-11 15:08",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 일부 - 다시 나눔",
+    "title": "[KBL·WKBL 조합] 서울 SK vs 부산 KCC · 삼성생명 vs KB스타즈 핵심 정리",
+    "no_kickoff": [
+      "서울 SK vs 부산 KCC"
+    ]
   }
 }

@@ -46240,5 +46240,62 @@
     "kickoff_kst": "2026-12-12T14:00:00+09:00",
     "status": "전달 완료",
     "title": "[KOVO 조합 분석] 한국전력 vs 삼성화재 · IBK기업은행 vs SOOP 분석"
+  },
+  "ls1244539": {
+    "at": "2026-12-12 12:26",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 3개",
+    "tries": 0,
+    "subs": [
+      "ls1244539-1",
+      "ls1244539-4",
+      "ls1244539-6"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1244539-1": [
+        "하나은행 vs 우리은행"
+      ],
+      "ls1244539-4": [
+        "신한은행 vs BNK 썸"
+      ],
+      "ls1244539-6": [
+        "푸방 브레이스 vs 마카오 호우촌"
+      ]
+    }
+  },
+  "ls1244539-1": {
+    "at": "2026-12-12 12:26",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-12T14:00|우리은행|하나은행",
+      "naver:daum80110912"
+    ],
+    "kickoff": "12/12(토) 14:00 KST",
+    "kickoff_kst": "2026-12-12T14:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 하나은행 vs 우리은행 핵심 정리"
+  },
+  "ls1244539-4": {
+    "at": "2026-12-12 12:26",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-12T16:00|BNK썸|신한은행",
+      "naver:daum80110913"
+    ],
+    "kickoff": "12/12(토) 16:00 KST",
+    "kickoff_kst": "2026-12-12T16:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 신한은행 vs BNK 썸 핵심 정리"
+  },
+  "ls1244539-6": {
+    "at": "2026-12-12 12:27",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [],
+    "status": "경기 확인 실패 - 게시 안 함",
+    "title": "[EASL] 푸방 브레이스 vs 마카오 호우촌 핵심 정리"
   }
 }

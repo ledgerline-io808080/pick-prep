@@ -47588,5 +47588,33 @@
     "kickoff_kst": "2026-12-13T16:30:00+09:00",
     "status": "전달 완료",
     "title": "[KBL] KCC vs 가스공사 핵심 정리"
+  },
+  "ls1244572": {
+    "at": "2026-12-13 12:34",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 1개",
+    "tries": 0,
+    "subs": [
+      "ls1244572-3"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1244572-3": [
+        "하나은행 vs KB스타즈"
+      ]
+    }
+  },
+  "ls1244572-3": {
+    "at": "2026-12-13 12:34",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-13T16:00|KB스타즈|하나은행",
+      "naver:daum80110914"
+    ],
+    "kickoff": "12/13(일) 16:00 KST",
+    "kickoff_kst": "2026-12-13T16:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 하나은행 vs KB스타즈 핵심 정리"
   }
 }

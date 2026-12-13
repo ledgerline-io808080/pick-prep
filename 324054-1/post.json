@@ -1,0 +1,38 @@
+{
+  "title": "[KBL] 모비스 vs KT 핵심 정리",
+  "body": "■ 한눈에 보기\n· 추천: KT 승\n· 포인트: 모비스가 **백투백 경기**에 부상 악재까지 겹쳐 연패 탈출 각이 안 보입니다.\n\n■ 홈팀\n· 어제 경기에서 4쿼터 내내 도움 수비를 가다가 3점을 계속 얻어맞았고, 조정 없이 **4쿼터에 무너지며** 졌습니다.\n· 베즐리가 돌아오자 이번에는 이승현이 **경기 시작 4초만에** 부상을 당했습니다.\n· 어제 무리한 도움 수비로 체력을 소비한 채 맞는 **백투백 경기**입니다.\n\n■ 원정팀\n· KT는 **높이가 좋은** 팀이라 모비스에게 부담스러운 상대입니다.\n\n■ 결론\n모비스가 연패를 끊을 수 있는 각이 거의 보이지 않는 경기입니다. KT 쪽에 무게를 두겠습니다.\n▶ 픽: KT 승",
+  "league_label": "프로농구",
+  "pick": "KT 승",
+  "matches": [
+    {
+      "home": "모비스",
+      "home_en": "Ulsan Hyundai Mobis Phoebus",
+      "home_country_en": "South Korea",
+      "away": "KT",
+      "away_en": "Busan KT Sonicboom",
+      "away_country_en": "South Korea",
+      "pick": "KT 승"
+    }
+  ],
+  "names": [
+    "모비스",
+    "KT",
+    "베즐리",
+    "이승현"
+  ],
+  "facts": [
+    "4쿼터",
+    "4초",
+    "백투백"
+  ],
+  "comment": "오늘 모비스 vs KT 경기, 최종 스코어를 어떻게 예상하시나요? 예상 스코어를 댓글로 남겨 주세요.",
+  "comment_format": "스코어 맞히기형: 예상 스코어를 댓글로 남겨 달라고 하기",
+  "article_id": "324054-1",
+  "style": "A",
+  "banner": "banner.png",
+  "images": [
+    "banner_1.png",
+    "stats_1.png",
+    "pick_bar.png"
+  ]
+}

@@ -48697,5 +48697,12 @@
     "board": "ls_soccer",
     "status": "가져오기 실패 - 건너뜀",
     "tries": 1
+  },
+  "ls2546444": {
+    "at": "2026-12-14 20:36",
+    "board": "ls_soccer",
+    "tries": 1,
+    "status": "빅리그 아님 - 게시 안 함",
+    "title": "[해외축구 조합 프리뷰] 가지안테프 FK vs 베식타시 JK · SL 벤피카 vs SC 브라가"
   }
 }

@@ -48655,5 +48655,20 @@
     "match_keys": [],
     "status": "경기 확인 실패 - 게시 안 함",
     "title": "[NBA] 브루클린 vs 보스턴 선발 매치업"
+  },
+  "ls1244598": {
+    "at": "2026-12-14 12:57",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-14T19:00|BNK썸|삼성생명",
+      "2026-12-14T19:00|서울삼성|창원LG",
+      "naver:daum80109279",
+      "naver:daum80110915"
+    ],
+    "kickoff": "12/14(월) 19:00 KST",
+    "kickoff_kst": "2026-12-14T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL·WKBL 조합] 창원 LG vs 서울 삼성 · BNK 썸 vs 삼성생명 핵심 정리"
   }
 }

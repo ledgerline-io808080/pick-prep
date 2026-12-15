@@ -49072,13 +49072,44 @@
     "title": "[A리그·리그컵 조합 프리뷰] 애들레이드 vs 브리즈번 · 맨시티 vs 브래드포드"
   },
   "ls1244648": {
-    "at": "2026-12-15 14:39",
+    "at": "2026-12-15 14:55",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 2개",
+    "tries": 1,
+    "subs": [
+      "ls1244648-1",
+      "ls1244648-2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1244648-1": [
+        "서울 SK vs 수원 KT"
+      ],
+      "ls1244648-2": [
+        "고양 소노 vs TSG 고스트호크스"
+      ]
+    }
+  },
+  "ls1244648-1": {
+    "at": "2026-12-15 14:55",
     "board": "ls_basketball",
     "tries": 1,
-    "status": "중복 경기 일부 - 다시 나눔",
-    "title": "[KBL·EASL 조합] 서울 SK vs 수원 KT · 고양 소노 vs TSG 고스트호크스 핵심 정리",
-    "no_kickoff": [
-      "서울 SK vs 수원 KT"
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 서울 SK vs 수원 KT 핵심 정리",
+    "match_keys": [
+      "2026-12-15T19:00|서울SK|수원KT"
     ]
+  },
+  "ls1244648-2": {
+    "at": "2026-12-15 14:58",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-15T19:10|TSG고스트호크스|고양소노"
+    ],
+    "kickoff": "12/15(화) 19:10 KST",
+    "kickoff_kst": "2026-12-15T19:10:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 고양 소노 vs TSG 고스트호크스 핵심 정리"
   }
 }

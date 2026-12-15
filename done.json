@@ -49070,5 +49070,15 @@
     "tries": 1,
     "status": "빅리그 아님 - 게시 안 함",
     "title": "[A리그·리그컵 조합 프리뷰] 애들레이드 vs 브리즈번 · 맨시티 vs 브래드포드"
+  },
+  "ls1244648": {
+    "at": "2026-12-15 14:39",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 일부 - 다시 나눔",
+    "title": "[KBL·EASL 조합] 서울 SK vs 수원 KT · 고양 소노 vs TSG 고스트호크스 핵심 정리",
+    "no_kickoff": [
+      "서울 SK vs 수원 KT"
+    ]
   }
 }

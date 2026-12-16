@@ -1,6 +1,7 @@
 [
   {
     "key": "shotdol",
+  "paused": true,
     "name": "숏돌이",
     "board_url": "https://cafe.naver.com/f-e/cafes/25720488/menus/96?viewType=L",
     "sport": "football",
@@ -10,6 +11,7 @@
   },
   {
     "key": "nongdal",
+  "paused": true,
     "name": "농구달인",
     "board_url": "https://cafe.naver.com/f-e/cafes/25720488/menus/99?viewType=L",
     "sport": "basketball",
@@ -19,6 +21,7 @@
   },
   {
     "key": "wonpoall",
+  "paused": true,
     "name": "원포올",
     "board_url": "https://cafe.naver.com/f-e/cafes/25720488/menus/94?viewType=L",
     "sport": "football",
@@ -28,6 +31,7 @@
   },
   {
     "key": "jalmeok",
+  "paused": true,
     "name": "잘먹겠습니다",
     "board_url": "https://cafe.naver.com/f-e/cafes/25720488/menus/98?viewType=L",
     "sport": "football",
@@ -37,6 +41,7 @@
   },
   {
     "key": "dolharbang",
+  "paused": true,
     "name": "돌하르방",
     "board_url": "https://cafe.naver.com/f-e/cafes/25720488/menus/95?viewType=L",
     "sport": "baseball",

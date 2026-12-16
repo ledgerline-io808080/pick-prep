@@ -354,7 +354,27 @@ def stage_out(aid, folder, post, board, result):
     print(f"  [전달 폴더에 넣음] queue/{aid} (이미지 {len(post.get('images', []))}장)")
 
 
+def sport_board(aid, board):
+    """축구 카페 게시판에 올라온 농구 글(제목 NBA·KBL 등)은 농구 게시판 설정으로 바꿔 처리 (2026-12-16: 'NBA 농구분석'이 축구로 처리돼 빠짐)."""
+    if board.get("sport") != "football" or board.get("source"):
+        return board
+    ap = os.path.join(HERE, "글", aid, "article.json")
+    if not os.path.exists(ap):
+        return board
+    with open(ap, encoding="utf-8") as f:
+        title = json.load(f).get("title", "")
+    if "축구" in title or not re.search(r"NBA|KBL|WKBL|농구", title, re.I):
+        return board
+    with open(os.path.join(HERE, "boards.json"), encoding="utf-8") as f:
+        other = next((b for b in json.load(f) if b.get("sport") == "basketball" and not b.get("source")), None)
+    if not other:
+        return board
+    print(f"  [{aid}] 농구 글({title[:30]}) → {other['name']} 설정으로 처리")
+    return other
+
+
 def process(aid, submit, done, board, reuse=False):
+    board = sport_board(aid, board)
     folder = os.path.join("글", aid)
     prev = done.get(aid, {})
     result = {"at": datetime.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "board": board["key"],
@@ -761,6 +781,7 @@ def main():
                                  "tries": prev.get("tries", 0) + 1, **keep_alerted(prev)}
                     save_done(done)
                     continue
+            board = sport_board(aid, board)
             if is_bundle(aid):  # 3경기 이상 묶음 글 → 경기별로 나눠서 하나씩 (2026-10-17 무조건 게시)
                 for sub in split_bundle(aid, board, done):
                     if should_skip(done.get(sub)):

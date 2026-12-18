@@ -39,6 +39,54 @@ def _get(url, **params):
     return r.json()
 
 
+_NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich"}
+_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "vfb", "vfl", "tsg", "calcio", "1"}
+
+
+def _tid(name_en):
+    """영어 팀명 → ESPN (팀 번호, 소속 국내 리그). 'US Lecce'·'SS Lazio'처럼 꼬리표가 붙어 못 찾거나,
+    바이에른처럼 친선경기 목록이 먼저 걸리면 국내 리그 순위를 못 가져오던 문제 보완 (2026-12-19)."""
+    import espn_form
+    nm = (name_en or "").strip()
+    tid, lg = espn_form.team_id(nm)
+    if not tid and nm:
+        alt = _NAME_FIX.get(nm.lower())
+        if not alt:
+            words = [w for w in re.sub(r"[^A-Za-z0-9 ]+", " ", nm).split() if w.lower() not in _TAGS]
+            alt = " ".join(words) if words and " ".join(words) != nm else None
+        if alt:
+            tid, lg = espn_form.team_id(alt)
+    if tid and lg not in LEAGUE_KO:
+        for slug in LEAGUE_KO:
+            try:
+                _get(f"{ESPN}/soccer/{slug}/teams/{tid}")
+                return tid, slug
+            except Exception:
+                continue
+    return tid, lg
+
+
+_ALIAS = {}
+
+
+def _with_en(m):
+    """네이버가 응답 없을 때는 영어 팀명(home_en·away_en)이 비어 있었음 → team_alias.json 에서 채움 (2026-12-19: 바이에른·마이애미 글에 데이터 구역이 안 붙은 원인)"""
+    if m.get("home_en") and m.get("away_en"):
+        return m
+    if not _ALIAS:
+        try:
+            a = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team_alias.json"), encoding="utf-8"))
+            _ALIAS.update({re.sub(r"\s+", "", k): v for k, v in a.items() if isinstance(v, str)})
+        except Exception:
+            _ALIAS["_"] = ""
+    m = dict(m)
+    for ko, en in (("home", "home_en"), ("away", "away_en")):
+        if not m.get(en):
+            k = re.sub(r"\s+", "", m.get(ko, ""))
+            m[en] = _ALIAS.get(k) or _ALIAS.get(k.replace("뭔", "뮌")) or _ALIAS.get(re.sub(r"^(FC|AC|AS|SC|CF|SS|US)", "", k, flags=re.I), "")
+    return m
+
+
 def _load(path):
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
 
@@ -198,7 +246,7 @@ def _recent(folder, i, side, name_en, kickoff, sport):
             return rec
     if sport == "football" and name_en and kickoff:
         import espn_form
-        return espn_form.recent_games(espn_form.team_id(name_en), kickoff)
+        return espn_form.recent_games(_tid(name_en), kickoff)
     if sport == "basketball" and kickoff:
         tid = _nba_team(name_en)
         if tid:
@@ -226,8 +274,8 @@ def soccer_block(m, mk, folder, i, mark):
     kickoff = mk.get("kickoff_kst") or mk.get("cutoff_kst")  # 지난 글 채우기: 경기 시각 모르면 글 쓴 시각 기준
     asof = mk.get("asof")  # 지난 글 채우기: 시즌 기록을 가져온 날짜(오늘 기준 표기)
     out = []
-    ht, hl = espn_form.team_id(m.get("home_en") or "")
-    at, al = espn_form.team_id(m.get("away_en") or "")
+    ht, hl = _tid(m.get("home_en") or "")
+    at, al = _tid(m.get("away_en") or "")
     recs = {}
     for key, tid, lg in (("h", ht, hl), ("a", at, al)):
         try:
@@ -329,10 +377,13 @@ def _nba_team(name_en):
     if "teams" not in _nba_cache:
         t = _get(f"{ESPN}/basketball/nba/teams")["sports"][0]["leagues"][0]["teams"]
         _nba_cache["teams"] = [(espn_form._core(x["team"]["displayName"]), x["team"]["id"]) for x in t]
-    want = espn_form._core(name_en or "")
-    for core, tid in _nba_cache["teams"]:
-        if core and core == want:
-            return tid
+    nm = name_en or ""
+    # ESPN은 'LA Clippers', 별칭 파일은 'Los Angeles Clippers' 라서 둘 다 시도 (2026-12-19: 마이애미 vs 클리퍼스 글에 데이터 구역이 안 붙음)
+    for cand in (nm, re.sub(r"(?i)^los angeles\b", "LA", nm), re.sub(r"(?i)^LA\b", "Los Angeles", nm)):
+        want = espn_form._core(cand)
+        for core, tid in _nba_cache["teams"]:
+            if core and core == want:
+                return tid
     return None
 
 
@@ -521,6 +572,7 @@ def build_sections(folder, post, board):
     ms = post.get("matches", [])
     for i, m in enumerate(ms, 1):
         try:
+            m = _with_en(m)
             mk = _load(os.path.join(folder, f"match_{i}.json"))
             lines = soccer_block(m, mk, folder, i, mark) if sport == "football" else basketball_block(m, mk, folder, i, mark)
             if len([x for x in lines if not x.startswith("§")]) >= 4:

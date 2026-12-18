@@ -55,7 +55,11 @@ def team_id(name_en):
             for it in r.json().get("items") or []:
                 nm = _core(it.get("displayName") or it.get("name"))
                 lg = it.get("league") or ""
-                if ".w." in lg or re.search(r"u\d\d", _norm(it.get("displayName") or "")):
+                dn_ = it.get("displayName") or it.get("name") or ""
+                if ".w." in lg or re.search(r"u\d\d", _norm(dn_)):
+                    continue
+                # 2군·B팀(Bayern Munich II 등)은 본팀이 아님 → 찾는 이름에 II·B가 없으면 제외 (2026-12-19: 바이에른 2군 기록이 섞일 뻔함)
+                if re.search(r"(\s(II|III|B|Reserves|Castilla|Atl[eè]tic)\s*$)", dn_.strip()) and not re.search(r"(\s(II|III|B|Reserves|Castilla|Atl[eè]tic)\s*$)", (name_en or "").strip()):
                     continue
                 sc = 1.0 if nm == want else (0.9 if (want and nm and (want in nm or nm in want)) else difflib.SequenceMatcher(None, want, nm).ratio())
                 if sc > best:

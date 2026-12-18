@@ -598,6 +598,11 @@ def process(aid, submit, done, board, reuse=False):
         if code == 0:
             images.append("pick_bar.png")
     post["images"] = images
+    try:  # 2026-12-18 제프: 글이 짧아 구글 색인에 약함 → 공식 자료(ESPN·네이버)로 전력 비교·최근 5경기·상대 전적·결장 구역을 덧붙임 (실패해도 글은 그대로)
+        import enrich
+        post["body"] = enrich.apply(os.path.join(HERE, folder), post, board)
+    except Exception as e:
+        print(f"  [데이터 구역 건너뜀] {str(e)[:100]}")
     with open(os.path.join(HERE, folder, "post.json"), "w", encoding="utf-8") as f:
         json.dump(post, f, ensure_ascii=False, indent=2)
 

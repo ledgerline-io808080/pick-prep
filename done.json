@@ -50881,5 +50881,23 @@
     "tries": 1,
     "status": "빅리그 아님 - 게시 안 함",
     "title": "[프랑스 FA컵 프리뷰] 밴쿠버 화이트캡스 FC vs 뉴잉글랜드 레볼루션"
+  },
+  "ls2546665": {
+    "at": "2026-12-18 22:35",
+    "board": "ls_soccer",
+    "status": "가져오기 실패 - 건너뜀",
+    "tries": 1,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
+  },
+  "ls1244840": {
+    "at": "2026-12-18 23:01",
+    "board": "ls_basketball",
+    "status": "가져오기 실패 - 건너뜀",
+    "tries": 1,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
   }
 }

@@ -223,7 +223,8 @@ def _h2h_block(folder, i, home, away, mark):
 def soccer_block(m, mk, folder, i, mark):
     import espn_form
     home, away = m["home"], m["away"]
-    kickoff = mk.get("kickoff_kst")
+    kickoff = mk.get("kickoff_kst") or mk.get("cutoff_kst")  # 지난 글 채우기: 경기 시각 모르면 글 쓴 시각 기준
+    asof = mk.get("asof")  # 지난 글 채우기: 시즌 기록을 가져온 날짜(오늘 기준 표기)
     out = []
     ht, hl = espn_form.team_id(m.get("home_en") or "")
     at, al = espn_form.team_id(m.get("away_en") or "")
@@ -238,7 +239,8 @@ def soccer_block(m, mk, folder, i, mark):
     if hs.get("rank") and as_.get("rank") and hs.get("gamesPlayed") and as_.get("gamesPlayed"):
         same = hl == al
         lg_ko = LEAGUE_KO.get(hl, "소속 리그")
-        out.append("§power" + ("" if same else "|각 팀 소속 리그 기준"))
+        notes = ([] if same else ["각 팀 소속 리그 기준"]) + ([f"{asof} 기준 시즌 기록"] if asof else [])
+        out.append("§power" + ("|" + " · ".join(notes) if notes else ""))
         if same:
             out.append(f"{lg_ko} 순위는 {home} {_n(hs['rank'])}위(승점 {_n(hs['points'])}점), {away} {_n(as_['rank'])}위(승점 {_n(as_['points'])}점)로 "
                        f"승점 차는 {abs(_n(hs['points']) - _n(as_['points']))}점입니다.")
@@ -264,6 +266,11 @@ def soccer_block(m, mk, folder, i, mark):
             hg, ag = hs["homeGamesPlayed"], as_["awayGamesPlayed"]
             out.append(f"{_j(home, '은', '는')} 홈 {_n(hg)}경기에서 경기당 {hs['homePointsFor'] / hg:.2f}득점 {hs['homePointsAgainst'] / hg:.2f}실점, "
                        f"{_j(away, '은', '는')} 원정 {_n(ag)}경기에서 경기당 {as_['awayPointsFor'] / ag:.2f}득점 {as_['awayPointsAgainst'] / ag:.2f}실점을 기록했습니다.")
+        gH, gA = hs["gamesPlayed"], as_["gamesPlayed"]
+        out.append(f"공격과 수비를 맞대 보면 {home}의 경기당 {hs['pointsFor'] / gH:.2f}득점은 {away}의 경기당 {as_['pointsAgainst'] / gA:.2f}실점과, "
+                   f"{away}의 경기당 {as_['pointsFor'] / gA:.2f}득점은 {home}의 경기당 {hs['pointsAgainst'] / gH:.2f}실점과 맞서는 구도입니다.")
+        out.append(f"경기당 승점은 {home} {hs['points'] / gH:.2f}점, {away} {as_['points'] / gA:.2f}점으로 {abs(hs['points'] / gH - as_['points'] / gA):.2f}점 차이이고, "
+                   f"시즌 무승부는 {home} {_n(hs['ties'])}번, {away} {_n(as_['ties'])}번입니다.")
         if same:
             try:
                 srows = _std(hl)
@@ -271,6 +278,8 @@ def soccer_block(m, mk, folder, i, mark):
                 if gh and ga:
                     out.append("§overview")
                     out += [gh, ga]
+                    if asof:
+                        out.append(f"순위와 승점은 {asof} 기준입니다.")
             except Exception:
                 pass
     # 최근 5경기
@@ -289,7 +298,7 @@ def soccer_block(m, mk, folder, i, mark):
         out += _table(["구분", home, away], trow)
         out.append(f"{home} 최근 경기: {hr['games']}.")
         out.append(f"{away} 최근 경기: {ar['games']}.")
-        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark)
+        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark) if mk.get("kickoff_kst") else ([], None)
         out += rb
     out += _h2h_block(folder, i, home, away, mark)
     # 관전 포인트 (위 숫자에서만 만든 문장)
@@ -347,14 +356,15 @@ def _inj_text(items):
 
 def basketball_block(m, mk, folder, i, mark):
     home, away = m["home"], m["away"]
-    kickoff = mk.get("kickoff_kst")
+    kickoff = mk.get("kickoff_kst") or mk.get("cutoff_kst")  # 지난 글 채우기: 경기 시각 모르면 글 쓴 시각 기준
+    asof = mk.get("asof")  # 지난 글 채우기: 시즌 기록을 가져온 날짜(오늘 기준 표기)
     out = []
     hid, aid = _nba_team(m.get("home_en")), _nba_team(m.get("away_en"))
     nba = bool(hid and aid)
     if nba:
         hs, as_ = (_stats(_get(f"{ESPN}/basketball/nba/teams/{t}")) for t in (hid, aid))
         if hs.get("gamesPlayed") and as_.get("gamesPlayed"):
-            out.append(f"{mark} 두 팀 전력 비교")
+            out.append("§power" + (f"|{asof} 기준 시즌 기록" if asof else ""))
             def _stk(x):
                 st = x.get("streak") or 0
                 return f"{abs(_n(st))}연승 중" if st >= 2 else (f"{abs(_n(st))}연패 중" if st <= -2 else "-")
@@ -365,6 +375,10 @@ def basketball_block(m, mk, folder, i, mark):
                     ["득실 마진", f"{hs['avgPointsFor'] - hs['avgPointsAgainst']:+.1f}", f"{as_['avgPointsFor'] - as_['avgPointsAgainst']:+.1f}"],
                     ["연속 기록", _stk(hs), _stk(as_)]]
             out += _table(["구분", home, away], rows)
+            out.append(f"공격과 수비를 맞대 보면 {home}의 평균 {hs['avgPointsFor']:.1f}득점은 {away}의 평균 {as_['avgPointsAgainst']:.1f}실점과, "
+                       f"{away}의 평균 {as_['avgPointsFor']:.1f}득점은 {home}의 평균 {hs['avgPointsAgainst']:.1f}실점과 맞서는 구도입니다.")
+            mh, ma = hs['avgPointsFor'] - hs['avgPointsAgainst'], as_['avgPointsFor'] - as_['avgPointsAgainst']
+            out.append(f"득실 마진은 {home} {mh:+.1f}점, {away} {ma:+.1f}점으로 {abs(mh - ma):.1f}점 차이입니다.")
     hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "basketball")
     arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "basketball")
     hr, ar = _recent_lines(hrec), _recent_lines(arec)
@@ -380,10 +394,10 @@ def basketball_block(m, mk, folder, i, mark):
         out += _table(["구분", home, away], brow)
         for nm, r in ((home, hr), (away, ar)):
             out.append(f"{nm} 최근 경기: {r['games']}.")
-        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark)
+        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark) if mk.get("kickoff_kst") else ([], None)
         out += rb
     out += _h2h_block(folder, i, home, away, mark)
-    if nba:
+    if nba and not mk.get("backfill"):
         try:
             inj = _nba_injuries()
             hi, ai = _inj_text(inj.get(hid, [])), _inj_text(inj.get(aid, []))
@@ -498,15 +512,12 @@ def insert_blocks(body, blocks, heads):
     return ("\n".join(heads[1]) + "\n" + out) if heads.get(1) else out
 
 
-def apply(folder, post, board):
-    """본문(post['body'])에 데이터 구역을 끼운 새 본문을 돌려준다. 실패하면 원래 본문."""
-    body = clean(post.get("body", ""))
+def build_sections(folder, post, board):
+    """경기마다 (경기 개요 줄, 나머지 데이터 구역 줄)을 만든다 → {경기번호: (heads, blocks)}"""
     style = board.get("style", "C")
     sport = board.get("sport", "football")
-    if (sport, style) not in (("football", "C"), ("basketball", "A")):
-        return body
     mark = "◆" if style == "C" else "■"
-    blocks, heads = {}, {}
+    out = {}
     ms = post.get("matches", [])
     for i, m in enumerate(ms, 1):
         try:
@@ -521,10 +532,24 @@ def apply(folder, post, board):
                 full = assemble(info + lines, _seed(m) + i * 7, len(ms) == 1, len(ms))
                 # 첫 구역(경기 개요)은 본문 앞, 나머지는 결론 앞(조합은 경기 구역 끝)
                 cut = next((k for k, x in enumerate(full[1:], 1) if x.startswith("#") and "개요" not in x and "일정과 대진" not in x and "한눈에" not in x), len(full))
-                heads[i] = full[:cut]
-                blocks[i] = full[cut:]
+                out[i] = (full[:cut], full[cut:])
         except Exception as e:
             print(f"  [데이터 구역 건너뜀] 경기 {i}: {str(e)[:80]}")
+    return out
+
+
+def apply(folder, post, board):
+    """본문(post['body'])에 데이터 구역을 끼운 새 본문을 돌려준다. 실패하면 원래 본문."""
+    body = clean(post.get("body", ""))
+    style = board.get("style", "C")
+    sport = board.get("sport", "football")
+    if (sport, style) not in (("football", "C"), ("basketball", "A")):
+        return body
+    mark = "◆" if style == "C" else "■"
+    ms = post.get("matches", [])
+    secs = build_sections(folder, post, board)
+    blocks = {i: v[1] for i, v in secs.items()}
+    heads = {i: v[0] for i, v in secs.items()}
     if not blocks:
         return body
     new = insert_blocks(body, blocks, heads)

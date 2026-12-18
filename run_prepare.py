@@ -162,7 +162,9 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
     if not ls:
         return title
     if sport != "football" and not group and any(w in head for w in LEAGUE_SEEN + tuple(ls)):
-        return title
+        r0 = rest if "전력 분석" in rest else re.sub(r"\s+(핵심 정리|분석|프리뷰)$", "", rest).strip()  # 2026-12-18 제목 끝에 정보 키워드
+        sfx = "" if "전력 분석" in r0 else (" 전력 분석" if (combo or " · " in r0) else " 경기 일정·전력 분석")
+        return f"[{head}] {r0}{sfx}"
     lg = "·".join(ls)
     if combo and not group:  # 2026-12-01 제프: 조합 글 제목이 길면 목록에서 잘림 → 리그는 '○○ 외', 경기는 '첫 경기 외 N경기'로 줄임
         parts = [p.strip() for p in re.split(r"\s+·\s+", rest) if p.strip()]
@@ -173,13 +175,15 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
             rest = f"{parts[0]} 외 {len(parts) - 1}경기{tail}"
             if len(ls) > 1:
                 lg = f"{ls[0]} 외"
+    # 2026-12-18 제프: 구글 검색어에 맞게 '경기 일정·전력 분석' 같은 정보 키워드를 제목 끝에 붙임 (프리뷰·핵심 정리 같은 말은 뺌)
+    if "전력 분석" not in rest:
+        rest = re.sub(r"\s+(핵심 정리|분석|프리뷰)$", "", rest).strip()
+    suffix = "" if "전력 분석" in rest else (" 전력 분석" if (combo or group) else " 경기 일정·전력 분석")
     if group:
-        tag = f"[{lg} {group}경기 프리뷰]" if style == "C" else f"[{lg} {group}경기]"
-    elif style == "C":
-        tag = f"[{lg} 조합 프리뷰]" if combo else f"[{lg} 프리뷰]"
+        tag = f"[{lg} {group}경기]"
     else:
         tag = f"[{lg} 조합]" if combo else f"[{lg}]"
-    return f"{tag} {rest}"
+    return f"{tag} {rest}{suffix}"
 
 
 def match_keys(folder, post, only=None):

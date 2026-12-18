@@ -65,6 +65,73 @@ def _kick_txt(k):
         return ""
 
 
+_std_cache = {}
+
+
+def _std(lg):
+    """축구 리그 순위표 [(순위, 팀번호, 승점)] — ESPN"""
+    if lg not in _std_cache:
+        d = _get(f"https://site.api.espn.com/apis/v2/sports/soccer/{lg}/standings")
+        rows = []
+        for e in d["children"][0]["standings"]["entries"]:
+            st = {x["name"]: x.get("value") for x in e.get("stats", [])}
+            if st.get("rank") and st.get("points") is not None:
+                rows.append((int(st["rank"]), str(e["team"]["id"]), int(st["points"])))
+        rows.sort()
+        _std_cache[lg] = rows
+    return _std_cache[lg]
+
+
+def _gap_text(name, tid, rows):
+    idx = next((k for k, r in enumerate(rows) if r[1] == str(tid)), None)
+    if idx is None or len(rows) < 3:
+        return ""
+    rk, _, pts = rows[idx]
+    parts = []
+    if idx > 0:
+        parts.append(f"선두와 승점 {rows[0][2] - pts}점")
+        parts.append(f"바로 위 {rows[idx - 1][0]}위와 {rows[idx - 1][2] - pts}점")
+    if idx < len(rows) - 1:
+        parts.append(f"바로 아래 {rows[idx + 1][0]}위와 {pts - rows[idx + 1][2]}점")
+    if not parts:
+        return ""
+    return f"{_j(name, '은', '는')} {rk}위로 " + ", ".join(parts) + " 차이입니다." if idx > 0 else \
+        f"{_j(name, '은', '는')} 선두로 " + ", ".join(parts) + " 차이입니다."
+
+
+def _rest(rec, kickoff):
+    """(직전 경기 후 휴식 일수, 최근 경기를 치른 기간 일수, 직전 경기 날짜) — 경기 목록 날짜 기준"""
+    import datetime
+    try:
+        k = datetime.datetime.fromisoformat(str(kickoff)[:16].replace(" ", "T")).date()
+        ds = []
+        for g in rec:
+            mm, dd = (int(x) for x in g["date"].split("."))
+            ds.append(datetime.date(k.year if mm <= k.month else k.year - 1, mm, dd))
+        gap = (k - ds[-1]).days
+        if gap < 0 or gap > 30:
+            return None
+        return gap, (ds[-1] - ds[0]).days + 1, ds[-1]
+    except Exception:
+        return None
+
+
+def _rest_block(home, away, hrec, arec, kickoff, mark):
+    hr_, ar_ = _rest(hrec, kickoff), _rest(arec, kickoff)
+    if not hr_ or not ar_:
+        return [], None
+    out = []
+    out += _table(["구분", home, away], [["직전 경기", f"{hr_[2].month}/{hr_[2].day}", f"{ar_[2].month}/{ar_[2].day}"],
+                                          ["직전 경기 후 휴식", f"{hr_[0]}일", f"{ar_[0]}일"],
+                                          [f"최근 {min(len(hrec), len(arec))}경기 소화 기간", f"{hr_[1]}일", f"{ar_[1]}일"]])
+    if hr_[0] != ar_[0]:
+        more, less = (home, away) if hr_[0] > ar_[0] else (away, home)
+        out.append(f"휴식 일수는 {_j(more, '이', '가')} {abs(hr_[0] - ar_[0])}일 더 깁니다. 직전 경기에서 {_j(less, '은', '는')} 상대보다 회복 시간이 짧습니다.")
+    else:
+        out.append("두 팀의 직전 경기 후 휴식 일수는 같습니다.")
+    return out, (hr_[0], ar_[0])
+
+
 def _j(word, with_final, without_final):
     """받침 있으면 with_final(은·이), 없거나 한글이 아니면 without_final(는·가)"""
     c = (word or " ")[-1]
@@ -144,7 +211,7 @@ def _h2h_block(folder, i, home, away, mark):
     rows = d.get("h2h_matches") or []
     if not rows:
         return []
-    out = [f"{mark} 최근 맞대결 기록"]
+    out = ["§vars|h2h"]
     summ = (d.get("h2h") or {}).get("label") or ""
     out.append(f"최근 {len(rows[:5])}차례 맞대결 결과입니다." + (f" {summ}입니다." if summ else ""))
     out += _table(["날짜", "홈", "스코어", "원정"],
@@ -171,7 +238,7 @@ def soccer_block(m, mk, folder, i, mark):
     if hs.get("rank") and as_.get("rank") and hs.get("gamesPlayed") and as_.get("gamesPlayed"):
         same = hl == al
         lg_ko = LEAGUE_KO.get(hl, "소속 리그")
-        out.append(f"{mark} 두 팀 전력 비교" + ("" if same else " (각 팀 소속 리그 기준)"))
+        out.append("§power" + ("" if same else "|각 팀 소속 리그 기준"))
         if same:
             out.append(f"{lg_ko} 순위는 {home} {_n(hs['rank'])}위(승점 {_n(hs['points'])}점), {away} {_n(as_['rank'])}위(승점 {_n(as_['points'])}점)로 "
                        f"승점 차는 {abs(_n(hs['points']) - _n(as_['points']))}점입니다.")
@@ -184,20 +251,46 @@ def soccer_block(m, mk, folder, i, mark):
                 ["승점", f"{_n(hs['points'])}점", f"{_n(as_['points'])}점"],
                 ["전적", _rec(hs), _rec(as_)],
                 ["득점·실점", f"{_n(hs['pointsFor'])}·{_n(hs['pointsAgainst'])}", f"{_n(as_['pointsFor'])}·{_n(as_['pointsAgainst'])}"],
-                ["득실차", f"{_n(hs['pointDifferential']):+d}", f"{_n(as_['pointDifferential']):+d}"]]
+                ["득실차", f"{_n(hs['pointDifferential']):+d}", f"{_n(as_['pointDifferential']):+d}"],
+                ["경기당 승점", f"{hs['points'] / hs['gamesPlayed']:.2f}점", f"{as_['points'] / as_['gamesPlayed']:.2f}점"],
+                ["경기당 득점", f"{hs['pointsFor'] / hs['gamesPlayed']:.2f}골", f"{as_['pointsFor'] / as_['gamesPlayed']:.2f}골"],
+                ["경기당 실점", f"{hs['pointsAgainst'] / hs['gamesPlayed']:.2f}골", f"{as_['pointsAgainst'] / as_['gamesPlayed']:.2f}골"]]
         if hs.get("homeGamesPlayed") and as_.get("awayGamesPlayed"):
             rows.append(["홈·원정 성적",
                          f"홈 {_n(hs['homeGamesPlayed'])}경기 {_n(hs['homeWins'])}승 {_n(hs['homeTies'])}무 {_n(hs['homeLosses'])}패 ({_n(hs['homePointsFor'])}득점 {_n(hs['homePointsAgainst'])}실점)",
                          f"원정 {_n(as_['awayGamesPlayed'])}경기 {_n(as_['awayWins'])}승 {_n(as_['awayTies'])}무 {_n(as_['awayLosses'])}패 ({_n(as_['awayPointsFor'])}득점 {_n(as_['awayPointsAgainst'])}실점)"])
         out += _table(["구분", home, away], rows)
+        if hs.get("homeGamesPlayed") and as_.get("awayGamesPlayed"):
+            hg, ag = hs["homeGamesPlayed"], as_["awayGamesPlayed"]
+            out.append(f"{_j(home, '은', '는')} 홈 {_n(hg)}경기에서 경기당 {hs['homePointsFor'] / hg:.2f}득점 {hs['homePointsAgainst'] / hg:.2f}실점, "
+                       f"{_j(away, '은', '는')} 원정 {_n(ag)}경기에서 경기당 {as_['awayPointsFor'] / ag:.2f}득점 {as_['awayPointsAgainst'] / ag:.2f}실점을 기록했습니다.")
+        if same:
+            try:
+                srows = _std(hl)
+                gh, ga = _gap_text(home, ht, srows), _gap_text(away, at, srows)
+                if gh and ga:
+                    out.append("§overview")
+                    out += [gh, ga]
+            except Exception:
+                pass
     # 최근 5경기
-    hr = _recent_lines(_recent(folder, i, "home", m.get("home_en"), kickoff, "football"))
-    ar = _recent_lines(_recent(folder, i, "away", m.get("away_en"), kickoff, "football"))
+    hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "football")
+    arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "football")
+    hr, ar = _recent_lines(hrec), _recent_lines(arec)
+    rest_days = None
     if hr and ar:
-        out.append(f"{mark} 최근 {min(hr['n'], ar['n'])}경기 흐름")
-        out += _table(["구분", home, away], [["최근 전적", hr["rec"], ar["rec"]], ["득점", f"{hr['gf']}골", f"{ar['gf']}골"], ["실점", f"{hr['ga']}골", f"{ar['ga']}골"]])
+        out.append(f"§form|{min(hr['n'], ar['n'])}")
+        trow = [["최근 전적", hr["rec"], ar["rec"]], ["득점", f"{hr['gf']}골", f"{ar['gf']}골"], ["실점", f"{hr['ga']}골", f"{ar['ga']}골"]]
+        if hs.get("gamesPlayed") and as_.get("gamesPlayed"):
+            trow.append(["경기당 득점 (시즌 → 최근)", f"{hs['pointsFor'] / hs['gamesPlayed']:.2f} → {hr['gf'] / hr['n']:.2f}골",
+                         f"{as_['pointsFor'] / as_['gamesPlayed']:.2f} → {ar['gf'] / ar['n']:.2f}골"])
+            trow.append(["경기당 실점 (시즌 → 최근)", f"{hs['pointsAgainst'] / hs['gamesPlayed']:.2f} → {hr['ga'] / hr['n']:.2f}골",
+                         f"{as_['pointsAgainst'] / as_['gamesPlayed']:.2f} → {ar['ga'] / ar['n']:.2f}골"])
+        out += _table(["구분", home, away], trow)
         out.append(f"{home} 최근 경기: {hr['games']}.")
         out.append(f"{away} 최근 경기: {ar['games']}.")
+        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark)
+        out += rb
     out += _h2h_block(folder, i, home, away, mark)
     # 관전 포인트 (위 숫자에서만 만든 문장)
     pts = []
@@ -207,8 +300,13 @@ def soccer_block(m, mk, folder, i, mark):
         pts.append(f"{_j(away, '이', '가')} 최근 {ar['n']}경기 {ar['gf']}득점의 공격을 원정에서도 이어 가는지")
     if hs.get("rank") and as_.get("rank") and hl == al:
         pts.append(f"{_n(hs['rank'])}위와 {_n(as_['rank'])}위, 승점 차 {abs(_n(hs['points']) - _n(as_['points']))}점이 이 경기 뒤 어떻게 달라지는지")
+    if hs.get("homeGamesPlayed") and as_.get("awayGamesPlayed"):
+        pts.append(f"{home}의 홈 경기당 {hs['homePointsAgainst'] / hs['homeGamesPlayed']:.2f}실점과 {away}의 원정 경기당 "
+                   f"{as_['awayPointsFor'] / as_['awayGamesPlayed']:.2f}득점 가운데 어느 쪽이 먼저 흔들리는지")
+    if rest_days and abs(rest_days[0] - rest_days[1]) >= 2:
+        pts.append(f"직전 경기 후 휴식 일수가 {home} {rest_days[0]}일, {away} {rest_days[1]}일로 갈리는 만큼 체력 부담이 어느 쪽에 더 걸리는지")
     if len(pts) >= 2:
-        out.append(f"{mark} 관전 포인트")
+        out.append("§pts")
         out += [f"{k}) {p}" for k, p in enumerate(pts, 1)]
     return out
 
@@ -267,22 +365,31 @@ def basketball_block(m, mk, folder, i, mark):
                     ["득실 마진", f"{hs['avgPointsFor'] - hs['avgPointsAgainst']:+.1f}", f"{as_['avgPointsFor'] - as_['avgPointsAgainst']:+.1f}"],
                     ["연속 기록", _stk(hs), _stk(as_)]]
             out += _table(["구분", home, away], rows)
-    hr = _recent_lines(_recent(folder, i, "home", m.get("home_en"), kickoff, "basketball"))
-    ar = _recent_lines(_recent(folder, i, "away", m.get("away_en"), kickoff, "basketball"))
+    hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "basketball")
+    arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "basketball")
+    hr, ar = _recent_lines(hrec), _recent_lines(arec)
+    rest_days = None
     if hr and ar:
-        out.append(f"{mark} 최근 {min(hr['n'], ar['n'])}경기 흐름")
-        out += _table(["구분", home, away], [["최근 전적", hr["rec"], ar["rec"]],
-                                              ["평균 득점", f"{hr['gf'] / hr['n']:.1f}점", f"{ar['gf'] / ar['n']:.1f}점"],
-                                              ["평균 실점", f"{hr['ga'] / hr['n']:.1f}점", f"{ar['ga'] / ar['n']:.1f}점"]])
+        out.append(f"§form|{min(hr['n'], ar['n'])}")
+        brow = [["최근 전적", hr["rec"], ar["rec"]],
+                ["평균 득점", f"{hr['gf'] / hr['n']:.1f}점", f"{ar['gf'] / ar['n']:.1f}점"],
+                ["평균 실점", f"{hr['ga'] / hr['n']:.1f}점", f"{ar['ga'] / ar['n']:.1f}점"]]
+        if nba and hs.get("gamesPlayed") and as_.get("gamesPlayed"):
+            brow.append(["평균 득점 (시즌 → 최근)", f"{hs['avgPointsFor']:.1f} → {hr['gf'] / hr['n']:.1f}점", f"{as_['avgPointsFor']:.1f} → {ar['gf'] / ar['n']:.1f}점"])
+            brow.append(["평균 실점 (시즌 → 최근)", f"{hs['avgPointsAgainst']:.1f} → {hr['ga'] / hr['n']:.1f}점", f"{as_['avgPointsAgainst']:.1f} → {ar['ga'] / ar['n']:.1f}점"])
+        out += _table(["구분", home, away], brow)
         for nm, r in ((home, hr), (away, ar)):
             out.append(f"{nm} 최근 경기: {r['games']}.")
+        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark)
+        out += rb
     out += _h2h_block(folder, i, home, away, mark)
     if nba:
         try:
             inj = _nba_injuries()
             hi, ai = _inj_text(inj.get(hid, [])), _inj_text(inj.get(aid, []))
             if hi or ai:
-                out.append(f"{mark} 결장·부상 (ESPN 부상자 명단 기준, 경기 전 변동 가능)")
+                out.append("§vars|inj")
+                out.append("ESPN 부상자 명단 기준이며 경기 전 변동될 수 있습니다.")
                 for nm, lst in ((home, hi), (away, ai)):
                     out.append(f"· {nm}: " + (", ".join(lst) if lst else "명단에 오른 선수 없음"))
         except Exception:
@@ -291,10 +398,80 @@ def basketball_block(m, mk, folder, i, mark):
     if hr and ar:
         pts.append(f"{_j(home, '이', '가')} 최근 {hr['n']}경기 평균 {hr['gf'] / hr['n']:.1f}득점의 공격 흐름을 이어 가는지")
         pts.append(f"{_j(away, '이', '가')} 최근 {ar['n']}경기 평균 {ar['ga'] / ar['n']:.1f}실점의 수비를 유지하는지")
+    if rest_days and abs(rest_days[0] - rest_days[1]) >= 1:
+        pts.append(f"직전 경기 후 휴식 일수가 {home} {rest_days[0]}일, {away} {rest_days[1]}일로 다른 만큼 체력 부담이 어느 쪽에 더 걸리는지")
     if len(pts) >= 2:
-        out.append(f"{mark} 관전 포인트")
+        out.append("§pts")
         out += [f"{k}) {p}" for k, p in enumerate(pts, 1)]
     return out
+
+
+# ---------- 소제목 정리 (2026-12-18 제프: 매번 같은 8개 대신 경기 성격에 맞게 4~6개로 변주) ----------
+TITLES = {"overview": ["경기 개요", "경기 일정과 대진", "이 경기 한눈에 보기"],
+          "power": ["전력 비교", "기록으로 보는 두 팀", "두 팀 전력 분석"],
+          "form": ["최근 {n}경기 흐름과 일정", "최근 {n}경기와 휴식 일수", "컨디션 체크: 최근 {n}경기·일정"],
+          "pts": ["관전 포인트", "승부를 가를 변수", "핵심 승부처"]}
+TITLES_VARS = {"both": ["맞대결 기록과 결장 변수", "상대 전적과 부상 변수"], "h2h": ["최근 맞대결 기록", "상대 전적 돌아보기"],
+               "inj": ["결장·부상 변수", "부상자 명단 점검"]}
+TITLES_END = ["결론", "종합 전망", "경기 정리"]
+
+
+def _seed(m):
+    import zlib
+    return zlib.crc32(f"{m['home']}|{m['away']}".encode("utf-8"))
+
+
+def assemble(lines, seed, single, ngames):
+    """'§이름|값' 표시가 붙은 줄 묶음을 정해진 순서로 소제목(##=h2, ###=h3)과 함께 이어 붙인다. 소제목은 경기마다 말을 돌려 씀."""
+    groups, order, notes = {}, ["overview", "power", "form", "vars", "pts"], {}
+    cur = None
+    for ln in lines:
+        if ln.startswith("§"):
+            name, _, val = ln[1:].partition("|")
+            cur = name
+            groups.setdefault(name, [])
+            if val and name == "vars":
+                notes.setdefault("vars", set()).add(val)
+            elif val and name == "form":
+                notes["n"] = val
+            elif val:
+                groups[name].append(val + "입니다." if not val.endswith("다.") else val)
+            continue
+        groups.setdefault(cur or "overview", []).append(ln)
+    out = []
+    for k, name in enumerate(order):
+        body = groups.get(name)
+        if not body:
+            continue
+        if name == "vars":
+            has = notes.get("vars", set())
+            key = "both" if {"h2h", "inj"} <= has else ("h2h" if "h2h" in has else "inj")
+            title = TITLES_VARS[key][(seed >> 3) % len(TITLES_VARS[key])]
+        else:
+            opts = TITLES[name]
+            title = opts[(seed >> (k + 1)) % len(opts)].replace("{n}", str(notes.get("n", 5)))
+        if single:
+            lvl = "##"
+        else:  # 조합 글: 경기 개요(와 2경기까지는 관전 포인트)만 h2, 나머지는 h3
+            lvl = "##" if name == "overview" or (name == "pts" and ngames <= 2) else "###"
+        out.append(f"{lvl} {title}")
+        out += body
+    return out
+
+
+_TOKEN_FIX = [(r"\bHOME\s*팀", "홈팀"), (r"\bAWAY\s*팀", "원정팀"), (r"\s*[·•]\s*(?:HOME|AWAY)\b[,:]?", ""),
+              (r"(?<![A-Za-z])(?:HOME|AWAY)\s*[:：]\s*", "")]
+
+
+def clean(body):
+    """원문에서 따라온 'HOME / AWAY' 같은 영어 꼬리표를 없앰. 그래도 남은 빈칸 변수({x}, None, nan)는 경고만."""
+    new = body
+    for pat, rep in _TOKEN_FIX:
+        new = re.sub(pat, rep, new)
+    left = re.findall(r"\b(?:HOME|AWAY)\b|\{[A-Za-z_]+\}|\bNone\b|\bnan\b|\bundefined\b", new)
+    if left:
+        print(f"  [미치환 변수 경고] {sorted(set(left))}")
+    return new
 
 
 # ---------- 본문에 끼우기 ----------
@@ -323,36 +500,38 @@ def insert_blocks(body, blocks, heads):
 
 def apply(folder, post, board):
     """본문(post['body'])에 데이터 구역을 끼운 새 본문을 돌려준다. 실패하면 원래 본문."""
-    body = post.get("body", "")
+    body = clean(post.get("body", ""))
     style = board.get("style", "C")
     sport = board.get("sport", "football")
     if (sport, style) not in (("football", "C"), ("basketball", "A")):
         return body
     mark = "◆" if style == "C" else "■"
     blocks, heads = {}, {}
-    for i, m in enumerate(post.get("matches", []), 1):
+    ms = post.get("matches", [])
+    for i, m in enumerate(ms, 1):
         try:
             mk = _load(os.path.join(folder, f"match_{i}.json"))
             lines = soccer_block(m, mk, folder, i, mark) if sport == "football" else basketball_block(m, mk, folder, i, mark)
-            if len(lines) >= 4:
-                blocks[i] = lines
+            if len([x for x in lines if not x.startswith("§")]) >= 4:
                 kt = _kick_txt(mk.get("kickoff_kst"))
                 lg = (post.get("league_label") or mk.get("league_ko") or "").strip()
+                info = ["§overview"]
                 if kt:
-                    heads[i] = [f"{mark} 경기 기본 정보", f"{kt}(한국 시간) {lg + ' ' if lg else ''}{m['home']} vs {m['away']} 경기입니다."]
+                    info.append(f"{kt}(한국 시간) {lg + ' ' if lg else ''}{m['home']} vs {m['away']} 경기입니다.")
+                full = assemble(info + lines, _seed(m) + i * 7, len(ms) == 1, len(ms))
+                # 첫 구역(경기 개요)은 본문 앞, 나머지는 결론 앞(조합은 경기 구역 끝)
+                cut = next((k for k, x in enumerate(full[1:], 1) if x.startswith("#") and "개요" not in x and "일정과 대진" not in x and "한눈에" not in x), len(full))
+                heads[i] = full[:cut]
+                blocks[i] = full[cut:]
         except Exception as e:
             print(f"  [데이터 구역 건너뜀] 경기 {i}: {str(e)[:80]}")
     if not blocks:
         return body
     new = insert_blocks(body, blocks, heads)
+    if len(ms) == 1:  # 결론 소제목도 경기마다 말을 돌려 씀
+        t = TITLES_END[(_seed(ms[0]) >> 5) % len(TITLES_END)]
+        idx = [m_.start() for m_ in re.finditer(r"(?m)^[◆■] 결론\s*$", new)]
+        if idx and t != "결론":
+            new = new[:idx[-1]] + f"{mark} {t}" + new[idx[-1] + len(f'{mark} 결론'):]
     print(f"  데이터 구역 추가: 경기 {sorted(blocks)} (+{len(new) - len(body)}자)")
     return new
-
-
-if __name__ == "__main__":  # 시험: python3 enrich.py 글/폴더 --sport football --style C
-    import sys
-    folder = sys.argv[1]
-    sport = sys.argv[sys.argv.index("--sport") + 1] if "--sport" in sys.argv else "football"
-    style = sys.argv[sys.argv.index("--style") + 1] if "--style" in sys.argv else "C"
-    post = _load(os.path.join(folder, "post.json"))
-    print(apply(folder, post, {"sport": sport, "style": style}))

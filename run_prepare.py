@@ -152,10 +152,34 @@ LEAGUE_SHORT = {"프로농구": "KBL", "미국프로농구": "NBA", "메이저�
 LEAGUE_SEEN = ("KBL", "NBA", "MLB", "NPB", "KBO", "KOVO", "V리그", "프로농구", "WKBL", "준플레이오프", "플레이오프", "한국시리즈")
 
 
+SEO_KW = ("스포츠분석", "스포츠일간분석", "스포츠집중분석")
+# 2026-12-18 제프: 리그·종목 키워드(EPL분석·NBA분석 …) + 일반 키워드 1개를 제목 끝에 ' | EPL분석 스포츠일간분석' 모양으로 붙임 (베팅 용어는 안 씀)
+SEO_LEAGUE_KW = [("프리미어리그", "EPL분석"), ("라리가", "라리가분석"), ("분데스리가", "분데스리가분석"), ("세리에", "세리에A분석"),
+                 ("리그앙", "리그앙분석"), ("리그1", "리그앙분석"), ("챔피언스리그", "챔피언스리그분석"), ("UCL", "챔피언스리그분석"),
+                 ("유로파", "유로파리그분석"), ("컨퍼런스", "컨퍼런스리그분석"), ("K리그", "K리그분석"), ("NBA", "NBA분석"), ("WKBL", "WKBL분석"),
+                 ("KBL", "KBL분석"), ("프로농구", "KBL분석"), ("V-리그", "V리그분석"), ("V리그", "V리그분석"), ("MLB", "MLB분석"),
+                 ("KBO", "KBO분석"), ("NPB", "NPB분석")]
+SEO_SPORT_KW = {"football": "해외축구분석", "basketball": "농구분석", "volleyball": "배구분석", "baseball": "야구분석",
+                "축구": "해외축구분석", "농구": "농구분석", "배구": "배구분석", "야구": "야구분석"}
+
+
+def with_kw(t, sport="football"):
+    """제목 끝에 '리그·종목 키워드 + 일반 키워드'를 붙임 (이미 일반 키워드가 있으면 그대로)."""
+    import zlib
+    if any(k in t for k in SEO_KW):
+        return t
+    head = t.split("]")[0] if "]" in t else t
+    hits = sorted((head.find(k), kw) for k, kw in SEO_LEAGUE_KW if k in head)
+    lk = hits[0][1] if hits else SEO_SPORT_KW.get(sport, "스포츠분석")
+    return f"{t} | {lk} {SEO_KW[zlib.crc32(t.encode('utf-8')) % len(SEO_KW)]}"
+
+
 def fix_title(title, leagues, style, combo, sport="football", group=0):
     """모든 글 제목 앞에 공식 리그명 (2026-10-17 리그명 필수).
     축구는 늘 공식명으로 바꿈(Claude 짐작 대신). 다른 종목은 원래 [ ] 안에 리그명이 이미 있으면(예: MLB 챔피언십 시리즈) 그대로.
     group: 잡리그 묶음 글이면 경기 수 → [리그 N경기 프리뷰]."""
+    if any(k in title for k in SEO_KW):  # 이미 키워드가 붙은 제목은 다시 만지지 않음
+        return title
     ls = list(dict.fromkeys(LEAGUE_SHORT.get(x, x) for x in leagues if x))
     m = re.match(r"^\[([^\]]*)\]\s*(.*)$", title)
     head, rest = (m.group(1), m.group(2)) if m else ("", title)
@@ -164,7 +188,7 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
     if sport != "football" and not group and any(w in head for w in LEAGUE_SEEN + tuple(ls)):
         r0 = rest if "전력 분석" in rest else re.sub(r"\s+(핵심 정리|분석|프리뷰)$", "", rest).strip()  # 2026-12-18 제목 끝에 정보 키워드
         sfx = "" if "전력 분석" in r0 else (" 전력 분석" if (combo or " · " in r0) else " 경기 일정·전력 분석")
-        return f"[{head}] {r0}{sfx}"
+        return with_kw(f"[{head}] {r0}{sfx}", sport)
     lg = "·".join(ls)
     if combo and not group:  # 2026-12-01 제프: 조합 글 제목이 길면 목록에서 잘림 → 리그는 '○○ 외', 경기는 '첫 경기 외 N경기'로 줄임
         parts = [p.strip() for p in re.split(r"\s+·\s+", rest) if p.strip()]
@@ -183,7 +207,7 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
         tag = f"[{lg} {group}경기]"
     else:
         tag = f"[{lg} 조합]" if combo else f"[{lg}]"
-    return f"{tag} {rest}{suffix}"
+    return with_kw(f"{tag} {rest}{suffix}", sport)
 
 
 def match_keys(folder, post, only=None):

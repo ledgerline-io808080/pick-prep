@@ -1,12 +1,19 @@
 {
-  "at": "2026-12-16 02:09",
+  "at": "2026-12-19 00:22",
   "rows": [
     {
-      "aid": "324470",
-      "board": "dolharbang",
-      "status": "경기 확인 실패 - 게시 안 함",
+      "aid": "ls2546665",
+      "board": "ls_soccer",
+      "status": "가져오기 실패 - 건너뜀",
       "tries": 2,
-      "title": "[NBA] 클리블랜드 vs 샌안토니오 매치업"
+      "title": ""
+    },
+    {
+      "aid": "ls1244840",
+      "board": "ls_basketball",
+      "status": "가져오기 실패 - 건너뜀",
+      "tries": 2,
+      "title": ""
     }
   ]
 }

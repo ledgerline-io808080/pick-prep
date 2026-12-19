@@ -14,7 +14,7 @@
   "헤이렌베인": "SC Heerenveen",
   "엑셀시오르": "Excelsior",
   "프랑크푸르트": "Eintracht Frankfurt",
-  "쾰른": "1. FC Köln",
+  "쾰른": "FC Köln",
   "현대건설": "Hyundai E&C Hillstate",
   "GS칼텍스": "GS Caltex Seoul KIXX",
   "템파베이 레이스": "Tampa Bay Rays",
@@ -55,7 +55,7 @@
   "도르트문트": "Borussia Dortmund",
   "함부르크": "Hamburger SV",
   "슈투트가르트": "VfB Stuttgart",
-  "엘버스베르크": "SV Elversberg",
+  "엘버스베르크": "Elversberg",
   "아우크스부르크": "FC Augsburg",
   "버밍엄시티": "Birmingham City",
   "퀸즈 파크 레인저스": "Queens Park Rangers",
@@ -236,7 +236,7 @@
   "칼리아리칼초": "Cagliari Calcio",
   "토트넘": "Tottenham Hotspur",
   "코번트리 시티": "Coventry City",
-  "파르마": "Parma",
+  "파르마": "Parma Calcio 1913",
   "토리노": "Torino",
   "헤타페": "Getafe CF",
   "라요": "Rayo Vallecano",
@@ -390,7 +390,7 @@
   "디나모 자그레브": "GNK Dinamo Zagreb",
   "네이메헌": "NEC Nijmegen",
   "OFI크레타": "OFI Crete",
-  "레버쿠젠": "Bayer Leverkusen",
+  "레버쿠젠": "Bayer 04 Leverkusen",
   "슈투름 그라츠": "SK Sturm Graz",
   "마르세유": "Olympique de Marseille",
   "레흐 포즈난": "Lech Poznan",
@@ -1067,5 +1067,6 @@
   "샌안": "San Antonio Spurs",
   "신트트라위던": "Sint-Truidense VV",
   "인터 클럽 데스칼데스": "Inter Club d'Escaldes",
-  "바이에른 뭔헨": "Bayern Munich"
+  "바이에른 뭔헨": "Bayern Munich",
+  "사수올로 칼초": "Sassuolo Calcio"
 }

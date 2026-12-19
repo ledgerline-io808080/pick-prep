@@ -73,6 +73,46 @@ def games(headers, start, end):
     return r.json()
 
 
+def season_table(rows):
+    """정규시즌 끝난 경기 → 팀코드별 전적·평균 득실·홈/원정·최근 5경기·연속, 승률 순위(공식 경기 결과 집계)"""
+    st = {}
+    for g in sorted(rows, key=lambda g: (g["gameDate"], g["gameStart"])):
+        if not g.get("isEnded") or (g.get("seasonCategory") and g["seasonCategory"] != "R"):
+            continue
+        for code, home in ((g["tcodeH"], True), (g["tcodeA"], False)):
+            pf, pa = (g["scoreH"], g["scoreA"]) if home else (g["scoreA"], g["scoreH"])
+            t = st.setdefault(code, {"gp": 0, "w": 0, "l": 0, "pf": 0, "pa": 0, "hw": 0, "hl": 0, "aw": 0, "al": 0, "res": []})
+            win = pf > pa
+            t["gp"] += 1
+            t["w"] += win
+            t["l"] += not win
+            t["pf"] += pf
+            t["pa"] += pa
+            t["hw" if home else "aw"] += win
+            t["hl" if home else "al"] += not win
+            t["res"].append(win)
+    order = sorted(st, key=lambda c: (-(st[c]["w"] / st[c]["gp"]), -(st[c]["pf"] - st[c]["pa"]) / st[c]["gp"]))
+    for n, c in enumerate(order, 1):
+        t = st[c]
+        t["rank"] = n
+        t["teams"] = len(order)
+        t["avg_pf"] = round(t["pf"] / t["gp"], 1)
+        t["avg_pa"] = round(t["pa"] / t["gp"], 1)
+        last = t["res"][-5:]
+        t["l5w"], t["l5l"] = sum(last), len(last) - sum(last)
+        k = 0
+        for r in reversed(t["res"]):
+            if r == t["res"][-1]:
+                k += 1
+            else:
+                break
+        t["streak"] = (k if t["res"][-1] else -k)
+        t.pop("res")
+        t.pop("pf")
+        t.pop("pa")
+    return st
+
+
 def find_team(name, teams):
     """본문의 짧은 팀명(소노, 모비스)으로 공식 팀 찾기."""
     key = name.replace(" ", "")
@@ -91,9 +131,10 @@ def main():
     info = load_site()
     teams = info.get("teams", [])
     today = datetime.date.today()
-    rows = games(info["headers"], (today - datetime.timedelta(days=75)).strftime("%Y%m%d"),
+    rows = games(info["headers"], (today - datetime.timedelta(days=100)).strftime("%Y%m%d"),
                  (today + datetime.timedelta(days=3)).strftime("%Y%m%d"))
     os.makedirs(LOGO_DIR, exist_ok=True)
+    ssn = season_table(rows)
 
     for i, m in enumerate(post.get("matches", []), 1):
         th, ta = find_team(m["home"], teams), find_team(m["away"], teams)
@@ -127,7 +168,7 @@ def main():
         if today_game:
             d = datetime.datetime.strptime(today_game["gameDate"] + today_game["gameStart"], "%Y%m%d%H%M")
             label = f"{d.month}/{d.day}({WEEK[d.weekday()]}) {d:%H:%M} · {today_game.get('stadiumname', '')}"
-        season_h2h = [g for g in rows if g.get("isEnded")
+        season_h2h = [g for g in rows if g.get("isEnded") and (not g.get("seasonCategory") or g["seasonCategory"] == "R")
                       and {g["tcodeH"], g["tcodeA"]} == {th["teamCode"], ta["teamCode"]}]
 
         out = {
@@ -136,6 +177,9 @@ def main():
             "home": {"name": m["home"], "logo": m["home_en"], "recent": recent(th["teamCode"])},
             "away": {"name": m["away"], "logo": m["away_en"], "recent": recent(ta["teamCode"])},
             "season_h2h": len(season_h2h),
+            "season": {"home": ssn.get(th["teamCode"]), "away": ssn.get(ta["teamCode"])},
+            "h2h_games": [{"date": f"{g['gameDate'][:4]}-{g['gameDate'][4:6]}-{g['gameDate'][6:]}", "home": g["tnameH"], "away": g["tnameA"],
+                           "hs": g["scoreH"], "as": g["scoreA"]} for g in sorted(season_h2h, key=lambda g: g["gameDate"])][-5:],
             "source": "KBL 공식 기록",
         }
         with open(os.path.join(folder, f"kbl_{i}.json"), "w", encoding="utf-8") as f:

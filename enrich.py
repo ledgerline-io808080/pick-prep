@@ -333,30 +333,6 @@ def soccer_block(m, mk, folder, i, mark):
     # 최근 5경기
     hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "football")
     arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "football")
-    kd = {} if (nba or wk) else _load(os.path.join(folder, f"kbl_{i}.json"))
-    ks = kd.get("season") or {}
-    if ks.get("home") and ks.get("away"):  # KBL: 공식 경기 결과를 집계한 시즌 기록
-        a1, a2 = ks["home"], ks["away"]
-        def _kst(x):
-            k = x.get("streak") or 0
-            return f"{abs(k)}연승" if k > 0 else (f"{abs(k)}연패" if k < 0 else "-")
-        out.append("§power" + (f"|{asof} 기준 시즌 기록" if asof else ""))
-        rows = [["순위", f"{a1['rank']}위", f"{a2['rank']}위"],
-                ["전적", f"{a1['w']}승 {a1['l']}패", f"{a2['w']}승 {a2['l']}패"],
-                ["승률", f"{a1['w'] / a1['gp'] * 100:.1f}%", f"{a2['w'] / a2['gp'] * 100:.1f}%"],
-                ["홈 성적", f"{a1['hw']}승 {a1['hl']}패", f"{a2['hw']}승 {a2['hl']}패"],
-                ["원정 성적", f"{a1['aw']}승 {a1['al']}패", f"{a2['aw']}승 {a2['al']}패"],
-                ["최근 5경기", f"{a1['l5w']}승 {a1['l5l']}패", f"{a2['l5w']}승 {a2['l5l']}패"],
-                ["연속 기록", _kst(a1), _kst(a2)],
-                ["평균 득점", f"{a1['avg_pf']:.1f}점", f"{a2['avg_pf']:.1f}점"],
-                ["평균 실점", f"{a1['avg_pa']:.1f}점", f"{a2['avg_pa']:.1f}점"],
-                ["득실 마진", f"{a1['avg_pf'] - a1['avg_pa']:+.1f}", f"{a2['avg_pf'] - a2['avg_pa']:+.1f}"]]
-        out += _table(["구분", home, away], rows)
-        out.append(f"KBL 정규시즌 승률 순위는 {home} {a1['rank']}위({a1['w']}승 {a1['l']}패), {away} {a2['rank']}위({a2['w']}승 {a2['l']}패)입니다. 공식 경기 결과를 집계한 순위입니다.")
-        out.append(f"공격과 수비를 맞대 보면 {home}의 평균 {a1['avg_pf']:.1f}득점은 {away}의 평균 {a2['avg_pa']:.1f}실점과, "
-                   f"{away}의 평균 {a2['avg_pf']:.1f}득점은 {home}의 평균 {a1['avg_pa']:.1f}실점과 맞서는 구도입니다.")
-        m1, m2 = a1['avg_pf'] - a1['avg_pa'], a2['avg_pf'] - a2['avg_pa']
-        out.append(f"득실 마진은 {home} {m1:+.1f}점, {away} {m2:+.1f}점으로 {abs(m1 - m2):.1f}점 차이입니다.")
     hr, ar = _recent_lines(hrec), _recent_lines(arec)
     rest_days = None
     if hr and ar:
@@ -494,6 +470,31 @@ def basketball_block(m, mk, folder, i, mark):
             hrec = ph["recent"]
         if not arec:
             arec = pa_["recent"]
+    kd = {} if (nba or wk) else _load(os.path.join(folder, f"kbl_{i}.json"))
+    ks = kd.get("season") or {}
+    if ks.get("home") and ks.get("away"):  # KBL: 공식 경기 결과를 집계한 시즌 기록
+        a1, a2 = ks["home"], ks["away"]
+        def _kst(x):
+            k = x.get("streak") or 0
+            return f"{abs(k)}연승" if k > 0 else (f"{abs(k)}연패" if k < 0 else "-")
+        _as = kd.get("asof") or asof
+        out.append("§power" + (f"|{_as} 기준 시즌 기록" if _as else ""))
+        rows = [["순위", f"{a1['rank']}위", f"{a2['rank']}위"],
+                ["전적", f"{a1['w']}승 {a1['l']}패", f"{a2['w']}승 {a2['l']}패"],
+                ["승률", f"{a1['w'] / a1['gp'] * 100:.1f}%", f"{a2['w'] / a2['gp'] * 100:.1f}%"],
+                ["홈 성적", f"{a1['hw']}승 {a1['hl']}패", f"{a2['hw']}승 {a2['hl']}패"],
+                ["원정 성적", f"{a1['aw']}승 {a1['al']}패", f"{a2['aw']}승 {a2['al']}패"],
+                ["최근 5경기", f"{a1['l5w']}승 {a1['l5l']}패", f"{a2['l5w']}승 {a2['l5l']}패"],
+                ["연속 기록", _kst(a1), _kst(a2)],
+                ["평균 득점", f"{a1['avg_pf']:.1f}점", f"{a2['avg_pf']:.1f}점"],
+                ["평균 실점", f"{a1['avg_pa']:.1f}점", f"{a2['avg_pa']:.1f}점"],
+                ["득실 마진", f"{a1['avg_pf'] - a1['avg_pa']:+.1f}", f"{a2['avg_pf'] - a2['avg_pa']:+.1f}"]]
+        out += _table(["구분", home, away], rows)
+        out.append(f"KBL 정규시즌 승률 순위는 {home} {a1['rank']}위({a1['w']}승 {a1['l']}패), {away} {a2['rank']}위({a2['w']}승 {a2['l']}패)입니다. 공식 경기 결과를 집계한 순위입니다.")
+        out.append(f"공격과 수비를 맞대 보면 {home}의 평균 {a1['avg_pf']:.1f}득점은 {away}의 평균 {a2['avg_pa']:.1f}실점과, "
+                   f"{away}의 평균 {a2['avg_pf']:.1f}득점은 {home}의 평균 {a1['avg_pa']:.1f}실점과 맞서는 구도입니다.")
+        m1, m2 = a1['avg_pf'] - a1['avg_pa'], a2['avg_pf'] - a2['avg_pa']
+        out.append(f"득실 마진은 {home} {m1:+.1f}점, {away} {m2:+.1f}점으로 {abs(m1 - m2):.1f}점 차이입니다.")
     hr, ar = _recent_lines(hrec), _recent_lines(arec)
     rest_days = None
     if hr and ar:

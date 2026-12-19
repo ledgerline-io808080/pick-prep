@@ -51248,5 +51248,101 @@
     "kickoff_kst": "2026-12-19T10:00:00+09:00",
     "status": "전달 완료",
     "title": "[NBA] 샌안토니오 vs 시카고 경기 일정·전력 분석 | NBA분석 스포츠일간분석"
+  },
+  "ls1244852": {
+    "at": "2026-12-19 11:07",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 5개",
+    "tries": 0,
+    "subs": [
+      "ls1244852-1",
+      "ls1244852-2",
+      "ls1244852-3",
+      "ls1244852-4",
+      "ls1244852-5"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1244852-1": [
+        "부산 KCC vs 울산 현대모비스"
+      ],
+      "ls1244852-2": [
+        "서울 SK vs 원주 DB"
+      ],
+      "ls1244852-3": [
+        "우리은행 vs BNK 썸"
+      ],
+      "ls1244852-4": [
+        "신한은행 vs KB스타즈"
+      ],
+      "ls1244852-5": [
+        "수원 KT vs 창원 LG"
+      ]
+    }
+  },
+  "ls1244852-1": {
+    "at": "2026-12-19 11:07",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-19T14:00|부산KCC|울산현대모비스",
+      "naver:daum80109284"
+    ],
+    "kickoff": "12/19(토) 14:00 KST",
+    "kickoff_kst": "2026-12-19T14:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 부산 KCC vs 울산 현대모비스 경기 일정·전력 분석 | KBL분석 스포츠분석"
+  },
+  "ls1244852-2": {
+    "at": "2026-12-19 11:08",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-19T14:00|서울SK|원주DB",
+      "naver:daum80109285"
+    ],
+    "kickoff": "12/19(토) 14:00 KST",
+    "kickoff_kst": "2026-12-19T14:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 서울 SK vs 원주 DB 경기 일정·전력 분석 | KBL분석 스포츠일간분석"
+  },
+  "ls1244852-3": {
+    "at": "2026-12-19 11:08",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-19T14:00|BNK썸|우리은행",
+      "naver:daum80110918"
+    ],
+    "kickoff": "12/19(토) 14:00 KST",
+    "kickoff_kst": "2026-12-19T14:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 우리은행 vs BNK 썸 경기 일정·전력 분석 | WKBL분석 스포츠집중분석"
+  },
+  "ls1244852-4": {
+    "at": "2026-12-19 11:09",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-19T16:00|KB스타즈|신한은행",
+      "naver:daum80110919"
+    ],
+    "kickoff": "12/19(토) 16:00 KST",
+    "kickoff_kst": "2026-12-19T16:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 신한은행 vs KB스타즈 경기 일정·전력 분석 | WKBL분석 스포츠일간분석"
+  },
+  "ls1244852-5": {
+    "at": "2026-12-19 11:09",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-19T16:30|수원KT|창원LG",
+      "naver:daum80109286"
+    ],
+    "kickoff": "12/19(토) 16:30 KST",
+    "kickoff_kst": "2026-12-19T16:30:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 수원 KT vs 창원 LG 경기 일정·전력 분석 | KBL분석 스포츠분석"
   }
 }

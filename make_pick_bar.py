@@ -29,9 +29,9 @@ def make(pick, out):
     img = Image.new("RGBA", (W, h), (0, 0, 0, 0))  # 바깥은 투명 → 주간·야간 어느 화면에서도 어울림 (2026-11-25)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((30, 26, W - 30, h - 26), radius=44, fill=RED + (255,))
-    # 왼쪽 '추천 픽' 칩
+    # 왼쪽 '추천 Pick' 칩 (2026-12-19 제프: '픽'을 영어로)
     d.rounded_rectangle((52, 46, 262, h - 46), radius=32, fill=(255, 255, 255, 255))
-    d.text((157, h // 2), "추천 픽", font=mb.font(40), fill=RED, anchor="mm")
+    d.text((157, h // 2), "추천 Pick", font=mb.font(38), fill=RED, anchor="mm")
     # 큰 추천 글씨 (길면 줄여 맞춤, 여러 줄이면 모든 줄을 같은 크기로)
     size = 64 if len(lines) == 1 else 50
     f = mb.fit_font(d, max(lines, key=lambda x: d.textlength(x, font=mb.font(size))), size, area_r - area_l, mb.FONT_BOLD, min_size=24)

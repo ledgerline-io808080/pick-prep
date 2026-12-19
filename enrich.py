@@ -333,6 +333,30 @@ def soccer_block(m, mk, folder, i, mark):
     # 최근 5경기
     hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "football")
     arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "football")
+    kd = {} if (nba or wk) else _load(os.path.join(folder, f"kbl_{i}.json"))
+    ks = kd.get("season") or {}
+    if ks.get("home") and ks.get("away"):  # KBL: 공식 경기 결과를 집계한 시즌 기록
+        a1, a2 = ks["home"], ks["away"]
+        def _kst(x):
+            k = x.get("streak") or 0
+            return f"{abs(k)}연승" if k > 0 else (f"{abs(k)}연패" if k < 0 else "-")
+        out.append("§power" + (f"|{asof} 기준 시즌 기록" if asof else ""))
+        rows = [["순위", f"{a1['rank']}위", f"{a2['rank']}위"],
+                ["전적", f"{a1['w']}승 {a1['l']}패", f"{a2['w']}승 {a2['l']}패"],
+                ["승률", f"{a1['w'] / a1['gp'] * 100:.1f}%", f"{a2['w'] / a2['gp'] * 100:.1f}%"],
+                ["홈 성적", f"{a1['hw']}승 {a1['hl']}패", f"{a2['hw']}승 {a2['hl']}패"],
+                ["원정 성적", f"{a1['aw']}승 {a1['al']}패", f"{a2['aw']}승 {a2['al']}패"],
+                ["최근 5경기", f"{a1['l5w']}승 {a1['l5l']}패", f"{a2['l5w']}승 {a2['l5l']}패"],
+                ["연속 기록", _kst(a1), _kst(a2)],
+                ["평균 득점", f"{a1['avg_pf']:.1f}점", f"{a2['avg_pf']:.1f}점"],
+                ["평균 실점", f"{a1['avg_pa']:.1f}점", f"{a2['avg_pa']:.1f}점"],
+                ["득실 마진", f"{a1['avg_pf'] - a1['avg_pa']:+.1f}", f"{a2['avg_pf'] - a2['avg_pa']:+.1f}"]]
+        out += _table(["구분", home, away], rows)
+        out.append(f"KBL 정규시즌 승률 순위는 {home} {a1['rank']}위({a1['w']}승 {a1['l']}패), {away} {a2['rank']}위({a2['w']}승 {a2['l']}패)입니다. 공식 경기 결과를 집계한 순위입니다.")
+        out.append(f"공격과 수비를 맞대 보면 {home}의 평균 {a1['avg_pf']:.1f}득점은 {away}의 평균 {a2['avg_pa']:.1f}실점과, "
+                   f"{away}의 평균 {a2['avg_pf']:.1f}득점은 {home}의 평균 {a1['avg_pa']:.1f}실점과 맞서는 구도입니다.")
+        m1, m2 = a1['avg_pf'] - a1['avg_pa'], a2['avg_pf'] - a2['avg_pa']
+        out.append(f"득실 마진은 {home} {m1:+.1f}점, {away} {m2:+.1f}점으로 {abs(m1 - m2):.1f}점 차이입니다.")
     hr, ar = _recent_lines(hrec), _recent_lines(arec)
     rest_days = None
     if hr and ar:
@@ -432,6 +456,44 @@ def basketball_block(m, mk, folder, i, mark):
             out.append(f"득실 마진은 {home} {mh:+.1f}점, {away} {ma:+.1f}점으로 {abs(mh - ma):.1f}점 차이입니다.")
     hrec = _recent(folder, i, "home", m.get("home_en"), kickoff, "basketball")
     arec = _recent(folder, i, "away", m.get("away_en"), kickoff, "basketball")
+    wk = None
+    if not nba and kickoff:
+        try:  # WKBL(여자프로농구): 공식 사이트 순위·경기 결과
+            import wkbl_data
+            wk = wkbl_data.match_data(home, away, kickoff)
+        except Exception as e:
+            print(f"  [WKBL 자료 건너뜀] {str(e)[:60]}")
+    if wk:
+        wh, wa = wk["home"], wk["away"]
+        sh, sa = wk["st"][wh], wk["st"][wa]
+        def _wstk(x):
+            mm = re.match(r"([WL])(\d+)", str(x).strip())
+            return (f"{mm.group(2)}연승" if mm.group(1) == "W" else f"{mm.group(2)}연패") if mm else "-"
+        def _l5(x):
+            mm = re.match(r"(\d+)-(\d+)", str(x))
+            return f"{mm.group(1)}승 {mm.group(2)}패" if mm else str(x)
+        ph, pa_ = wk[wh], wk[wa]
+        out.append("§power" + (f"|{asof} 기준 시즌 기록" if asof else ""))
+        rows = [["순위", f"{sh['rank']}위", f"{sa['rank']}위"],
+                ["전적", f"{sh['w']}승 {sh['l']}패", f"{sa['w']}승 {sa['l']}패"],
+                ["승률", f"{sh['pct']:.1f}%", f"{sa['pct']:.1f}%"],
+                ["홈 성적", sh["home"].replace("-", "승 ") + "패", sa["home"].replace("-", "승 ") + "패"],
+                ["원정 성적", sh["away"].replace("-", "승 ") + "패", sa["away"].replace("-", "승 ") + "패"],
+                ["최근 5경기", _l5(sh["last5"]), _l5(sa["last5"])],
+                ["연속 기록", _wstk(sh["streak"]), _wstk(sa["streak"])],
+                ["평균 득점", f"{ph['avg_pf']:.1f}점", f"{pa_['avg_pf']:.1f}점"],
+                ["평균 실점", f"{ph['avg_pa']:.1f}점", f"{pa_['avg_pa']:.1f}점"],
+                ["득실 마진", f"{ph['avg_pf'] - ph['avg_pa']:+.1f}", f"{pa_['avg_pf'] - pa_['avg_pa']:+.1f}"]]
+        out += _table(["구분", home, away], rows)
+        out.append(f"여자프로농구 순위는 {home} {sh['rank']}위({sh['w']}승 {sh['l']}패), {away} {sa['rank']}위({sa['w']}승 {sa['l']}패)입니다.")
+        out.append(f"공격과 수비를 맞대 보면 {home}의 평균 {ph['avg_pf']:.1f}득점은 {away}의 평균 {pa_['avg_pa']:.1f}실점과, "
+                   f"{away}의 평균 {pa_['avg_pf']:.1f}득점은 {home}의 평균 {ph['avg_pa']:.1f}실점과 맞서는 구도입니다.")
+        mh, ma = ph['avg_pf'] - ph['avg_pa'], pa_['avg_pf'] - pa_['avg_pa']
+        out.append(f"득실 마진은 {home} {mh:+.1f}점, {away} {ma:+.1f}점으로 {abs(mh - ma):.1f}점 차이입니다.")
+        if not hrec:
+            hrec = ph["recent"]
+        if not arec:
+            arec = pa_["recent"]
     hr, ar = _recent_lines(hrec), _recent_lines(arec)
     rest_days = None
     if hr and ar:
@@ -447,7 +509,18 @@ def basketball_block(m, mk, folder, i, mark):
             out.append(f"{nm} 최근 경기: {r['games']}.")
         rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark) if mk.get("kickoff_kst") else ([], None)
         out += rb
-    out += _h2h_block(folder, i, home, away, mark)
+    hb = _h2h_block(folder, i, home, away, mark)
+    if not hb and kd.get("h2h_games"):
+        hh = kd["h2h_games"][::-1]
+        wins = sum(1 for g in hh if (g["home"].split(" ")[-1] == home.split(" ")[-1] and g["hs"] > g["as"]) or (g["away"].split(" ")[-1] == home.split(" ")[-1] and g["as"] > g["hs"]))
+        hb = ["§vars|h2h", f"이번 시즌 {len(hh)}차례 맞대결 결과입니다. {home} {wins}승 {len(hh) - wins}패입니다."]
+        hb += _table(["날짜", "홈", "스코어", "원정"], [[g["date"].replace("-", "/"), g["home"], f"{g['hs']}-{g['as']}", g["away"]] for g in hh])
+    if not hb and wk and wk["h2h"]:
+        hh = wk["h2h"][::-1]
+        wins = sum(1 for g in hh if (g["home"] == wk["home"] and g["hs"] > g["as"]) or (g["away"] == wk["home"] and g["as"] > g["hs"]))
+        hb = ["§vars|h2h", f"최근 {len(hh)}차례 맞대결 결과입니다. {home} {wins}승 {len(hh) - wins}패입니다."]
+        hb += _table(["날짜", "홈", "스코어", "원정"], [[g["date"].strftime("%Y/%m/%d"), g["home"], f"{g['hs']}-{g['as']}", g["away"]] for g in hh])
+    out += hb
     if nba and not mk.get("backfill"):
         try:
             inj = _nba_injuries()

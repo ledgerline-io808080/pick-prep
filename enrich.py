@@ -43,11 +43,54 @@ _NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern mu
 _TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "vfb", "vfl", "tsg", "calcio", "1"}
 
 
+_ROSTER = {}
+
+
+def _norm_team(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = s.replace("munchen", "munich").replace("koln", "cologne").replace("hamburger", "hamburg")
+    s = re.sub(r"[^a-z ]+", " ", s)
+    return " ".join(w for w in s.split() if w not in _TAGS)
+
+
+def _roster_tid(name_en):
+    """ESPN 국내 리그 팀 목록에서 이름이 거의 같은 팀을 찾는다 (Bayer 04 Leverkusen=Bayer Leverkusen, FC Köln=FC Cologne, Hamburger SV=Hamburg SV —
+    검색이 못 찾거나 엉뚱한 리그의 다른 팀을 돌려주던 문제, 2026-12-19). 못 찾으면 None."""
+    import difflib
+    if not _ROSTER:
+        for slug in LEAGUE_KO:
+            try:
+                d = _get(f"{ESPN}/soccer/{slug}/teams")
+                for t in d["sports"][0]["leagues"][0]["teams"]:
+                    tm = t["team"]
+                    _ROSTER.setdefault(slug, []).append((str(tm["id"]), _norm_team(tm.get("displayName") or tm.get("name"))))
+            except Exception:
+                continue
+    want = _norm_team(name_en)
+    if not want:
+        return None
+    best, got = 0.0, None
+    for slug, teams in _ROSTER.items():
+        for tid, nm in teams:
+            sc = 1.0 if nm == want else difflib.SequenceMatcher(None, want, nm).ratio()
+            if sc > best:
+                best, got = sc, (tid, slug)
+    return got if best >= 0.86 else None
+
+
 def _tid(name_en):
     """영어 팀명 → ESPN (팀 번호, 소속 국내 리그). 'US Lecce'·'SS Lazio'처럼 꼬리표가 붙어 못 찾거나,
     바이에른처럼 친선경기 목록이 먼저 걸리면 국내 리그 순위를 못 가져오던 문제 보완 (2026-12-19)."""
     import espn_form
     nm = (name_en or "").strip()
+    nm = _NAME_FIX.get(nm.lower(), nm)
+    try:
+        r = _roster_tid(nm)
+    except Exception:
+        r = None
+    if r:
+        return r
     tid, lg = espn_form.team_id(nm)
     if not tid and nm:
         alt = _NAME_FIX.get(nm.lower())

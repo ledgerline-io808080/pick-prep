@@ -40,7 +40,7 @@ def _get(url, **params):
 
 
 _NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich"}
-_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "vfb", "vfl", "tsg", "calcio", "1"}
+_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "vfb", "vfl", "tsg", "calcio", "1"}
 
 
 _ROSTER = {}

@@ -545,6 +545,79 @@ def basketball_block(m, mk, folder, i, mark):
     return out
 
 
+
+# ---------- 배구 (KOVO 공식 V-리그 기록, 2026-12-19) ----------
+def volleyball_block(m, mk, folder, i, mark):
+    import kovo_data
+    home, away = m["home"], m["away"]
+    kickoff = mk.get("kickoff_kst") or mk.get("cutoff_kst")
+    asof = mk.get("asof")
+    d = kovo_data.match_data(home, away, kickoff) if kickoff else None
+    if not d:
+        return []
+    hc, ac = d["home"], d["away"]
+    a1, a2 = d["st"][hc], d["st"][ac]
+    out = ["§power" + (f"|{asof} 기준 시즌 기록" if asof else "")]
+    def _st(x):
+        k = x["streak"]
+        return f"{abs(k)}연승" if k > 0 else f"{abs(k)}연패"
+    rows = [["순위", f"{a1['rank']}위", f"{a2['rank']}위"],
+            ["승점", f"{a1['pts']}점", f"{a2['pts']}점"],
+            ["전적", f"{a1['w']}승 {a1['l']}패", f"{a2['w']}승 {a2['l']}패"],
+            ["세트 득실", f"{a1['sw']}-{a1['sl']} (득실률 {a1['sw'] / max(a1['sl'], 1):.2f})", f"{a2['sw']}-{a2['sl']} (득실률 {a2['sw'] / max(a2['sl'], 1):.2f})"],
+            ["홈 성적", f"{a1['hw']}승 {a1['hl']}패", f"{a2['hw']}승 {a2['hl']}패"],
+            ["원정 성적", f"{a1['aw']}승 {a1['al']}패", f"{a2['aw']}승 {a2['al']}패"],
+            ["최근 5경기", f"{a1['l5w']}승 {a1['l5l']}패", f"{a2['l5w']}승 {a2['l5l']}패"],
+            ["연속 기록", _st(a1), _st(a2)],
+            ["세트당 평균 득점", f"{a1['set_pf']:.1f}점", f"{a2['set_pf']:.1f}점"],
+            ["세트당 평균 실점", f"{a1['set_pa']:.1f}점", f"{a2['set_pa']:.1f}점"]]
+    out += _table(["구분", home, away], rows)
+    out.append(f"V-리그 승점 순위는 {home} {a1['rank']}위(승점 {a1['pts']}점), {away} {a2['rank']}위(승점 {a2['pts']}점)로 "
+               f"승점 차는 {abs(a1['pts'] - a2['pts'])}점입니다.")
+    out.append(f"공격과 수비를 맞대 보면 {home}의 세트당 평균 {a1['set_pf']:.1f}득점은 {away}의 세트당 평균 {a2['set_pa']:.1f}실점과, "
+               f"{away}의 세트당 평균 {a2['set_pf']:.1f}득점은 {home}의 세트당 평균 {a1['set_pa']:.1f}실점과 맞서는 구도입니다.")
+    hrec, arec = d[hc]["recent"], d[ac]["recent"]
+    if hrec and arec:
+        out.append(f"§form|{min(len(hrec), len(arec))}")
+        def _avg(rec):
+            n = len(rec)
+            sets = sum(r["pf"] + r["pa"] for r in rec)
+            return {"rec": f"{sum(1 for r in rec if r['result'] == '승')}승 {sum(1 for r in rec if r['result'] == '패')}패",
+                    "sw": sum(r["pf"] for r in rec) / n, "sl": sum(r["pa"] for r in rec) / n,
+                    "ppf": sum(r["setpf"] for r in rec) / sets, "ppa": sum(r["setpa"] for r in rec) / sets, "n": n}
+        h_, a_ = _avg(hrec), _avg(arec)
+        out += _table(["구분", home, away],
+                      [["최근 전적", h_["rec"], a_["rec"]],
+                       ["경기당 평균 세트 득실", f"{h_['sw']:.1f}-{h_['sl']:.1f}", f"{a_['sw']:.1f}-{a_['sl']:.1f}"],
+                       ["세트당 평균 득점", f"{h_['ppf']:.1f}점", f"{a_['ppf']:.1f}점"],
+                       ["세트당 평균 실점", f"{h_['ppa']:.1f}점", f"{a_['ppa']:.1f}점"]])
+        for nm, rec in ((home, hrec), (away, arec)):
+            out.append(f"{nm} 최근 경기: " + ", ".join(f"{r['date'].replace('.', '/')} {r['opp']} {r['pf']}-{r['pa']} {r['result']}({'홈' if r['home'] else '원정'})" for r in rec) + ".")
+        rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark) if mk.get("kickoff_kst") else ([], None)
+        out += rb
+    else:
+        rest_days = None
+        h_ = a_ = None
+    if d["h2h"]:
+        hh = d["h2h"][::-1]
+        wins = sum(1 for g in hh if (g["h"] == hc and g["hs"] > g["as"]) or (g["a"] == hc and g["as"] > g["hs"]))
+        out += ["§vars|h2h", f"최근 {len(hh)}차례 맞대결 결과입니다. {home} {wins}승 {len(hh) - wins}패입니다."]
+        out += _table(["날짜", "홈", "세트 스코어", "원정"],
+                      [[g["date"].strftime("%Y/%m/%d"), kovo_data.SHORT[g["h"]], f"{g['hs']}-{g['as']}", kovo_data.SHORT[g["a"]]] for g in hh])
+    pts = []
+    if h_ and a_:
+        pts.append(f"{_j(home, '이', '가')} 최근 {h_['n']}경기 세트당 평균 {h_['ppf']:.1f}득점의 공격 흐름을 이어 가는지")
+        pts.append(f"{_j(away, '이', '가')} 최근 {a_['n']}경기 세트당 평균 {a_['ppa']:.1f}실점의 수비를 유지하는지")
+    if abs(a1["rank"] - a2["rank"]) >= 1:
+        pts.append(f"{a1['rank']}위와 {a2['rank']}위, 승점 차 {abs(a1['pts'] - a2['pts'])}점이 이 경기 뒤 어떻게 달라지는지")
+    if rest_days and abs(rest_days[0] - rest_days[1]) >= 1:
+        pts.append(f"직전 경기 후 휴식 일수가 {home} {rest_days[0]}일, {away} {rest_days[1]}일로 다른 만큼 체력 부담이 어느 쪽에 더 걸리는지")
+    if len(pts) >= 2:
+        out.append("§pts")
+        out += [f"{k}) {p}" for k, p in enumerate(pts, 1)]
+    return out
+
+
 # ---------- 소제목 정리 (2026-12-18 제프: 매번 같은 8개 대신 경기 성격에 맞게 4~6개로 변주) ----------
 TITLES = {"overview": ["경기 개요", "경기 일정과 대진", "이 경기 한눈에 보기"],
           "power": ["전력 비교", "기록으로 보는 두 팀", "두 팀 전력 분석"],
@@ -637,18 +710,50 @@ def insert_blocks(body, blocks, heads):
     return ("\n".join(heads[1]) + "\n" + out) if heads.get(1) else out
 
 
+def insert_blocks_d(body, blocks, heads, ms):
+    """배구(스타일 D): 데이터 구역을 각 경기의 '▶ 픽:' 줄 바로 앞에 넣는다(승부 분석 문단 → 데이터 구역 → 픽 줄)."""
+    def lines_for(k):
+        ls = list(heads.get(k, [])) + list(blocks.get(k, []))
+        if len(ms) > 1:
+            pre = f"{ms[k - 1]['home']} vs {ms[k - 1]['away']} "
+            ls = [re.sub(r"^(#+ )", lambda m_: m_.group(1) + pre, x) for x in ls]
+        return ls
+
+    def put(text, k):
+        ls = lines_for(k)
+        if not ls:
+            return text
+        idx = [m_.start() for m_ in re.finditer(r"(?m)^\s*▶ 픽:", text)]
+        add = "\n".join(ls) + "\n\n"
+        if idx:
+            pos = idx[0] if len(ms) > 1 else idx[-1]
+            return text[:pos] + add + text[pos:]
+        return text.rstrip("\n") + "\n\n" + add.rstrip("\n") + "\n"
+
+    if re.search(r"(?m)^@@경기\d+\s*$", body):
+        parts = re.split(r"(?m)^(@@(?:경기\d+|결론))\s*$", body)
+        res = [parts[0]]
+        for tag, text in zip(parts[1::2], parts[2::2]):
+            n = re.match(r"@@경기(\d+)", tag)
+            res.append(tag)
+            res.append(put(text, int(n.group(1))) if n else text)
+        return "".join(res).rstrip("\n")
+    return put(body, 1)
+
+
 def build_sections(folder, post, board):
     """경기마다 (경기 개요 줄, 나머지 데이터 구역 줄)을 만든다 → {경기번호: (heads, blocks)}"""
     style = board.get("style", "C")
     sport = board.get("sport", "football")
-    mark = "◆" if style == "C" else "■"
+    mark = "◆" if style == "C" else ("▣" if style == "D" else "■")
     out = {}
     ms = post.get("matches", [])
     for i, m in enumerate(ms, 1):
         try:
             m = _with_en(m)
             mk = _load(os.path.join(folder, f"match_{i}.json"))
-            lines = soccer_block(m, mk, folder, i, mark) if sport == "football" else basketball_block(m, mk, folder, i, mark)
+            lines = (soccer_block(m, mk, folder, i, mark) if sport == "football" else volleyball_block(m, mk, folder, i, mark) if sport == "volleyball"
+                     else basketball_block(m, mk, folder, i, mark))
             if len([x for x in lines if not x.startswith("§")]) >= 4:
                 kt = _kick_txt(mk.get("kickoff_kst"))
                 lg = (post.get("league_label") or mk.get("league_ko") or "").strip()
@@ -669,17 +774,17 @@ def apply(folder, post, board):
     body = clean(post.get("body", ""))
     style = board.get("style", "C")
     sport = board.get("sport", "football")
-    if (sport, style) not in (("football", "C"), ("basketball", "A")):
+    if (sport, style) not in (("football", "C"), ("basketball", "A"), ("volleyball", "D")):
         return body
-    mark = "◆" if style == "C" else "■"
+    mark = "◆" if style == "C" else ("▣" if style == "D" else "■")
     ms = post.get("matches", [])
     secs = build_sections(folder, post, board)
     blocks = {i: v[1] for i, v in secs.items()}
     heads = {i: v[0] for i, v in secs.items()}
     if not blocks:
         return body
-    new = insert_blocks(body, blocks, heads)
-    if len(ms) == 1:  # 결론 소제목도 경기마다 말을 돌려 씀
+    new = insert_blocks_d(body, blocks, heads, ms) if sport == "volleyball" else insert_blocks(body, blocks, heads)
+    if len(ms) == 1 and sport != "volleyball":  # 결론 소제목도 경기마다 말을 돌려 씀
         t = TITLES_END[(_seed(ms[0]) >> 5) % len(TITLES_END)]
         idx = [m_.start() for m_ in re.finditer(r"(?m)^[◆■] 결론\s*$", new)]
         if idx and t != "결론":

@@ -65,7 +65,7 @@
   "스토크 시티": "Stoke City",
   "노리치 시티 FC": "Norwich City FC",
   "포츠머스 FC": "Portsmouth FC",
-  "사우샘프턴": "Southampton",
+  "사우샘프턴": "Southampton FC",
   "볼턴": "Bolton Wanderers",
   "스완지 시티": "Swansea City",
   "웨스트햄": "West Ham United",
@@ -1054,7 +1054,7 @@
   "FC 아로카": "FC Arouca",
   "푸방 브레이스": "Fubon Braves",
   "왓포드 FC": "Watford FC",
-  "더비 카운티 FC": "Derby County FC",
+  "더비 카운티 FC": "Derby County",
   "GD 이스토릴 프라이아": "GD Estoril Praia",
   "CD 산타 클라라": "CD Santa Clara",
   "SBV 엑셀시오르": "SBV Excelsior",
@@ -1068,5 +1068,6 @@
   "신트트라위던": "Sint-Truidense VV",
   "인터 클럽 데스칼데스": "Inter Club d'Escaldes",
   "바이에른 뭔헨": "Bayern Munich",
-  "사수올로 칼초": "Sassuolo Calcio"
+  "사수올로 칼초": "Sassuolo Calcio",
+  "카사 피아 AC": "Casa Pia AC"
 }

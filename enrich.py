@@ -39,8 +39,10 @@ def _get(url, **params):
     return r.json()
 
 
-_NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich"}
-_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "gd", "sl", "vfb", "vfl", "tsg", "calcio", "1"}
+_NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich",
+             "ogc nice": "Nice", "olympique lyonnais": "Lyon", "olympique de marseille": "Marseille",
+             "stade brestois 29": "Brest", "cd nacional": "C.D. Nacional"}
+_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "gd", "sl", "cs", "vfb", "vfl", "tsg", "calcio", "1"}
 
 
 _ROSTER = {}

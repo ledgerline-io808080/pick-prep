@@ -53540,5 +53540,27 @@
       "naver:daum80106265",
       "naver:daum80106685"
     ]
+  },
+  "ls2546837": {
+    "at": "2026-12-22 12:50",
+    "board": "ls_soccer",
+    "status": "묶음 나눔 - 경기 0개",
+    "tries": 0,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
+  },
+  "ls1245011": {
+    "at": "2026-12-22 12:51",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-22T19:00|서울삼성|울산현대모비스",
+      "naver:daum80109291"
+    ],
+    "kickoff": "12/22(화) 19:00 KST",
+    "kickoff_kst": "2026-12-22T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 서울 삼성 vs 울산 현대모비스 경기 일정·전력 분석 | KBL분석 스포츠분석"
   }
 }

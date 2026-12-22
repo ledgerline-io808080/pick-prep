@@ -40,7 +40,7 @@ def _get(url, **params):
 
 
 _NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich"}
-_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "vfb", "vfl", "tsg", "calcio", "1"}
+_TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "gd", "sl", "vfb", "vfl", "tsg", "calcio", "1"}
 
 
 _ROSTER = {}
@@ -76,7 +76,12 @@ def _roster_tid(name_en):
             sc = 1.0 if nm == want else difflib.SequenceMatcher(None, want, nm).ratio()
             if sc > best:
                 best, got = sc, (tid, slug)
-    return got if best >= 0.86 else None
+    if best >= 0.86:
+        return got
+    # 'Estoril Praia' = 'Estoril' 처럼 한쪽이 다른 쪽 앞부분이고 후보가 딱 하나일 때만 인정 (2026-12-22: 포르투갈 글 데이터 구역 누락)
+    hits = [(tid, slug) for slug, teams in _ROSTER.items() for tid, nm in teams
+            if min(len(nm), len(want)) >= 5 and (nm.startswith(want + " ") or want.startswith(nm + " "))]
+    return hits[0] if len(set(hits)) == 1 else None
 
 
 def _tid(name_en):

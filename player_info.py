@@ -94,7 +94,7 @@ def soccer_players(home, away, ht, hl, at, al):
     if not rows:
         return []
     out = ["§players", "이번 시즌 리그 공격 포인트가 많은 선수들입니다(ESPN 기록).",
-           "| 팀 | 선수 | 포지션 | 출전 | 득점 | 도움 | 유효슈팅 |", "|---|---|---|---|---|---|---|"]
+           "| 팀 | 선수 | 포지션 | 출전 | 득점 | 도움 | 유효슈팅 |"]
     out += ["| " + " | ".join(r) + " |" for r in rows]
     if cards:
         out.append("카드가 많이 쌓인 선수도 확인해 두면 좋습니다.")
@@ -188,7 +188,7 @@ def nba_players(home, away, hid, aid, kickoff):
                     rows.append([nm, ko, top["athlete"]["displayName"], f"{top.get('displayValue')}{unit}"])
     if not rows:
         return []
-    return ["§players", "팀별 시즌 부문 1위 선수입니다(ESPN 기록).", "| 팀 | 부문 | 선수 | 시즌 평균 |", "|---|---|---|---|"] + \
+    return ["§players", "팀별 시즌 부문 1위 선수입니다(ESPN 기록).", "| 팀 | 부문 | 선수 | 시즌 평균 |"] + \
            ["| " + " | ".join(r) + " |" for r in rows]
 
 

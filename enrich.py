@@ -399,6 +399,11 @@ def soccer_block(m, mk, folder, i, mark):
         rb, rest_days = _rest_block(home, away, hrec, arec, kickoff, mark) if mk.get("kickoff_kst") else ([], None)
         out += rb
     out += _h2h_block(folder, i, home, away, mark)
+    out += _extra(lambda p: p.soccer_players(home, away, ht, hl, at, al))
+    if hl == al == "eng.1" and not mk.get("backfill"):
+        out += _extra(lambda p: p.epl_absent(home, away, m.get("home_en"), m.get("away_en")))
+    if not mk.get("backfill"):
+        out += _extra(lambda p: p.venue_weather("football", home, kickoff, [x for x in (hl, "uefa.champions", "uefa.europa", "uefa.europa.conf") if x], (ht, at)))
     # 관전 포인트 (위 숫자에서만 만든 문장)
     pts = []
     if hr:
@@ -416,6 +421,16 @@ def soccer_block(m, mk, folder, i, mark):
         out.append("§pts")
         out += [f"{k}) {p}" for k, p in enumerate(pts, 1)]
     return out
+
+
+def _extra(fn):
+    """선수·결장·날씨 구역 (player_info.py). 실패해도 나머지 구역은 그대로."""
+    try:
+        import player_info
+        return fn(player_info)
+    except Exception as e:
+        print(f"  [추가 정보 건너뜀] {str(e)[:80]}")
+        return []
 
 
 # ---------- 농구 ----------
@@ -583,6 +598,12 @@ def basketball_block(m, mk, folder, i, mark):
                     out.append(f"· {nm}: " + (", ".join(lst) if lst else "명단에 오른 선수 없음"))
         except Exception:
             pass
+    if not mk.get("backfill"):
+        if nba:
+            out += _extra(lambda p: p.nba_players(home, away, hid, aid, kickoff))
+            out += _extra(lambda p: p.venue_weather("basketball", home, kickoff, ["nba"], (hid, aid)))
+        else:
+            out += _extra(lambda p: p.venue_weather("basketball", home, kickoff))
     pts = []
     if hr and ar:
         pts.append(f"{_j(home, '이', '가')} 최근 {hr['n']}경기 평균 {hr['gf'] / hr['n']:.1f}득점의 공격 흐름을 이어 가는지")
@@ -654,6 +675,8 @@ def volleyball_block(m, mk, folder, i, mark):
         out += ["§vars|h2h", f"최근 {len(hh)}차례 맞대결 결과입니다. {home} {wins}승 {len(hh) - wins}패입니다."]
         out += _table(["날짜", "홈", "세트 스코어", "원정"],
                       [[g["date"].strftime("%Y/%m/%d"), kovo_data.SHORT[g["h"]], f"{g['hs']}-{g['as']}", kovo_data.SHORT[g["a"]]] for g in hh])
+    if not mk.get("backfill"):
+        out += _extra(lambda p: p.venue_weather("volleyball", home, kickoff))
     pts = []
     if h_ and a_:
         pts.append(f"{_j(home, '이', '가')} 최근 {h_['n']}경기 세트당 평균 {h_['ppf']:.1f}득점의 공격 흐름을 이어 가는지")
@@ -672,7 +695,10 @@ def volleyball_block(m, mk, folder, i, mark):
 TITLES = {"overview": ["경기 개요", "경기 일정과 대진", "이 경기 한눈에 보기"],
           "power": ["전력 비교", "기록으로 보는 두 팀", "두 팀 전력 분석"],
           "form": ["최근 {n}경기 흐름과 일정", "최근 {n}경기와 휴식 일수", "컨디션 체크: 최근 {n}경기·일정"],
-          "pts": ["관전 포인트", "승부를 가를 변수", "핵심 승부처"]}
+          "pts": ["관전 포인트", "승부를 가를 변수", "핵심 승부처"],
+          "players": ["주요 선수 기록", "눈여겨볼 선수", "키 플레이어 점검"],
+          "absent": ["결장·부상 선수", "부상자와 결장 소식", "빠지는 선수 점검"],
+          "venue": ["경기장과 날씨", "경기 장소와 날씨 예보", "현장 조건: 경기장·날씨"]}
 TITLES_VARS = {"both": ["맞대결 기록과 결장 변수", "상대 전적과 부상 변수"], "h2h": ["최근 맞대결 기록", "상대 전적 돌아보기"],
                "inj": ["결장·부상 변수", "부상자 명단 점검"]}
 TITLES_END = ["결론", "종합 전망", "경기 정리"]
@@ -685,7 +711,7 @@ def _seed(m):
 
 def assemble(lines, seed, single, ngames):
     """'§이름|값' 표시가 붙은 줄 묶음을 정해진 순서로 소제목(##=h2, ###=h3)과 함께 이어 붙인다. 소제목은 경기마다 말을 돌려 씀."""
-    groups, order, notes = {}, ["overview", "power", "form", "vars", "pts"], {}
+    groups, order, notes = {}, ["overview", "power", "form", "vars", "players", "absent", "venue", "pts"], {}
     cur = None
     for ln in lines:
         if ln.startswith("§"):

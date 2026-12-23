@@ -56,13 +56,28 @@ def find(home, away, kickoff):
     return best[1:] if best else None
 
 
-def lineup(home, away, hit):
+def norm_name(n):
+    import unicodedata
+    return re.sub(r"[^a-z가-힣]", "", unicodedata.normalize("NFKD", n or "").encode("utf-8").decode().lower().translate({0x300 + k: None for k in range(112)}))
+
+
+def out_names(lines):
+    """결장·부상 구역 줄에서 '못 뛰는' 선수 이름. 출전 불투명·출전 가능성 표시는 남겨 둔다."""
+    out = set()
+    for ln in lines:
+        for name, why in re.findall(r"([^,:(·]+)\(([^)]*)\)", ln):
+            if ("결장" in why and "결장 가능" not in why) or ("부상" in why and "출전 가능성" not in why):
+                out.add(norm_name(name))
+    return out
+
+
+def lineup(home, away, hit, out=()):
     m, h, a = hit
     lines, fixed = [], True
     for nm, t in ((home, h), (away, a)):
         ps = [p.get("originalName") or p.get("name") for p in t.get("players") or []]
-        ps = [p for p in ps if p]
-        if t.get("status") not in ("confirmed", "predicted") or len(ps) < 5:
+        ps = [p for p in ps if p and norm_name(p) not in out]  # 결장 명단에 있는 선수는 선발에서 뺌
+        if t.get("status") not in ("confirmed", "predicted") or len(ps) < 3:
             continue
         fixed = fixed and t["status"] == "confirmed"
         lines.append(f"· {nm}: " + ", ".join(ps))

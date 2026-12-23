@@ -862,7 +862,7 @@ def _fit(folder, m, sport, body, heads, blocks):
             import lineups_feed as LF
             hit = None if mk.get("backfill") else LF.find(m["home"], m["away"], ko)
             if hit:
-                add = LF.lineup(m["home"], m["away"], hit)
+                add = LF.lineup(m["home"], m["away"], hit, LF.out_names(blocks))
                 if add:
                     pos = next((k for k in range(len(blocks) - 1, -1, -1) if blocks[k].startswith("#")), len(blocks))
                     blocks = blocks[:pos] + add + blocks[pos:]

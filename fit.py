@@ -125,7 +125,8 @@ TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "
          lambda ls: [x for x in ls if not ("선두와 승점" in x or "선두로 " in x)], _h2h,
          lambda ls: [x for x in ls if " 최근 경기: " not in x], _starts("| 경기당 득점 (시즌", "| 경기당 실점 (시즌", "| 평균 득점 (시즌", "| 평균 실점 (시즌"),
          lambda ls: [x for x in ls if not (" 경기에서 경기당 " in x or x.startswith("휴식 일수는"))],
-         _starts("| 경기당 승점 |", "| 경기당 득점 |", "| 경기당 실점 |", "| 최근 5경기 소화", "| 최근 3경기 소화"), lambda ls: _rows_per_team(ls, 1)]
+         _starts("| 경기당 승점 |", "| 경기당 득점 |", "| 경기당 실점 |", "| 최근 5경기 소화", "| 최근 3경기 소화"), lambda ls: _rows_per_team(ls, 1),
+         lambda ls: [x for x in ls if not (x.startswith(("## 선발 라인업", "## 예상 선발", "경기 전 발표된", "출전 기록 등을")) or re.match(r"· [^:]+: [^(]*(, [^(]*){4,}$", x))]]
 
 
 def tidy(lines):

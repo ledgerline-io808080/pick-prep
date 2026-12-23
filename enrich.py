@@ -858,6 +858,18 @@ def _fit(folder, m, sport, body, heads, blocks):
                                                     _recent(folder, 1, "away", m.get("away_en"), ko, sport), foot))
         if foot:
             extras.append(lambda: fit.squad_table(m["home"], m["away"], *_tid(m.get("home_en") or ""), *_tid(m.get("away_en") or "")))
+        try:  # 황소TV 라인업·결장 페이지 자료 (2026-12-23 제프)
+            import lineups_feed as LF
+            hit = None if mk.get("backfill") else LF.find(m["home"], m["away"], ko)
+            if hit:
+                add = LF.lineup(m["home"], m["away"], hit)
+                if add:
+                    pos = next((k for k in range(len(blocks) - 1, -1, -1) if blocks[k].startswith("#")), len(blocks))
+                    blocks = blocks[:pos] + add + blocks[pos:]
+                if not any(x.startswith(("| 순위 |", "| 소속 리그 순위 |", "| 전적 |")) for x in blocks):
+                    extras.insert(0, lambda: LF.records(m["home"], m["away"], hit, foot))
+        except Exception as e:
+            print(f"  [라인업 자료 건너뜀] {str(e)[:60]}")
         return fit.fit(body, heads, blocks, extras)
     except Exception as e:
         print(f"  [글자수 맞추기 건너뜀] {str(e)[:80]}")

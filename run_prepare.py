@@ -401,6 +401,59 @@ def sport_board(aid, board):
     return other
 
 
+CONCL = {"A": ("■ 결론", "▶ 픽: "), "C": ("◆ 결론", "추천: "), "D": ("▣ 승부 분석", "▶ 픽: "), "E": ("【 결론 】", "▶ 픽: ")}
+
+
+def split_post(aid, submit, done, board, post, result):
+    """2026-12-23 제프: 조합글로 올리지 않고 경기마다 글 1개. 다시 쓴 글(@@경기N)을 잘라 경기별로 처리한다."""
+    folder = os.path.join(HERE, "글", aid)
+    ms = post.get("matches", [])
+    parts = re.split(r"(?m)^@@(경기\d+|결론)\s*$", post.get("body", ""))
+    secs = {tag: text.strip() for tag, text in zip(parts[1::2], parts[2::2])}
+    if any(not secs.get(f"경기{k}") for k in range(1, len(ms) + 1)):
+        result.update(status="다시 쓰기 실패", title=post.get("title", ""))
+        done[aid] = result
+        print(f"\n[{aid}] 경기별 묶음 표시가 없어 나누지 못함 → 다음 실행 때 다시")
+        return result
+    head_word, pick_word = CONCL.get(board.get("style", "C"), CONCL["C"])
+    art = json.load(open(os.path.join(folder, "article.json"), encoding="utf-8"))
+    head = re.match(r"^\[([^\]]*)\]", post.get("title", ""))
+    head = re.sub(r"\s*(조합|프리뷰)", "", head.group(1)).strip() if head else ""
+    subs = []
+    for k, m in enumerate(ms, 1):
+        sid = f"{aid}-m{k}"
+        subs.append(sid)
+        if should_skip(done.get(sid)):
+            continue
+        body = secs[f"경기{k}"]
+        pick = m.get("pick", "")
+        if pick_word + pick not in body:
+            if head_word not in body:
+                body += f"\n\n{head_word}"
+            body += f"\n\n{pick_word}{pick}"
+        league = (m.get("league") or head or "").strip()
+        one = dict(post, article_id=sid, matches=[m], pick=pick, body=body, league_label=league,
+                   title=f"[{league}] {m['home']} vs {m['away']}")
+        if k > 1:
+            one["comment"] = ""
+        sf = os.path.join(HERE, "글", sid)
+        os.makedirs(sf, exist_ok=True)
+        with open(os.path.join(sf, "article.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(art, article_id=sid, parent=aid, group=False), f, ensure_ascii=False, indent=2)
+        with open(os.path.join(sf, "post.json"), "w", encoding="utf-8") as f:
+            json.dump(one, f, ensure_ascii=False, indent=2)
+        with open(os.path.join(sf, "check.json"), "w", encoding="utf-8") as f:
+            json.dump({"ok": True, "problems": []}, f)
+        r = process(sid, submit, done, board, reuse=True)
+        print(f"  [{sid}] {r.get('status')} | {r.get('title', '')}")
+        save_done(done)
+    prev = done.get(aid, {})
+    result.update(status=f"묶음 나눔 - 경기 {len(subs)}개", subs=subs, resplits=prev.get("resplits", -1) + 1,
+                  labels={s: [f"{m['home']} vs {m['away']}"] for s, m in zip(subs, ms)})
+    done[aid] = result
+    return result
+
+
 def process(aid, submit, done, board, reuse=False):
     board = sport_board(aid, board)
     folder = os.path.join("글", aid)
@@ -427,18 +480,8 @@ def process(aid, submit, done, board, reuse=False):
                           f"[{aid}] 다시 쓰기 + 데이터 대조" + (f" (다시 {attempt}/3)" if attempt > 1 else ""))
             if code == 0:
                 break
-            try:
-                if board.get("source") == "livescore" and not is_group(folder) and len(json.load(open(post_path, encoding="utf-8")).get("matches", [])) > 2:
-                    break  # 묶음 글은 다시 해도 안 됨
-            except Exception:
-                pass
         if code != 0:
             result["status"] = "대조 불일치" if code == 2 else "다시 쓰기 실패"
-            try:  # 라이브스코어 묶음 글(경기 3개 이상)이면 재시도하지 않음
-                if board.get("source") == "livescore" and not is_group(folder) and len(json.load(open(post_path, encoding="utf-8")).get("matches", [])) > 2:
-                    result["status"] = "경기 수 많음 - 게시 안 함"
-            except Exception:
-                pass
             if result["status"] == "대조 불일치" and off_target(aid, folder, board):  # 어차피 안 올릴 경기는 재시도하지 않음 (2026-12-03)
                 result["status"] = "빅리그 아님 - 게시 안 함"
                 print(f"\n[{aid}] 유럽 빅리그·손흥민·메시 경기가 아니라 다시 시도하지 않습니다")
@@ -447,6 +490,9 @@ def process(aid, submit, done, board, reuse=False):
 
     with open(post_path, encoding="utf-8") as f:
         post = json.load(f)
+    if len(post.get("matches", [])) > 1 and not is_group(folder):
+        return split_post(aid, submit, done, board, post, result)
+
     if board.get("source") == "livescore" and not is_group(folder) and len(post.get("matches", [])) > 2:  # 라이브스코어 글은 경기 2개 이하만 (수십 경기 묶음 제외)
         result.update(status="경기 수 많음 - 게시 안 함", title=post.get("title", ""))
         done[aid] = result

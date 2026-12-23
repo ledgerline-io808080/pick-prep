@@ -155,11 +155,6 @@ def main():
         elif sport == "football" and not (is_big_naver(g) or intl_ok(src_league(seg), m.get("home"), m.get("away")) or star_game(m.get("home"), m.get("away"))):
             print(f"  [건너뜀] {label}: 유럽 빅리그·손흥민·메시 경기가 아님 ({(g or {}).get('categoryName') or '리그 모름'})")
             continue  # 2026-10-23 축구는 유럽 빅리그 + 손흥민·메시 경기만
-        if not hold and not is_major(g, sport) and not (not g and major_by_title(art.get("title", ""), sport)) \
-                and not (sport == "football" and intl_ok(src_league(seg), m.get("home"), m.get("away"))):  # 네이션스리그·네이션스컵은 경기별 글  # 잡리그 → 리그별 묶음
-            league = (g or {}).get("categoryName") or src_league(seg) or src_league(lines[max(0, s - 2):s]) or "기타"
-            groups.setdefault(league, []).append((label, seg))
-            continue
         sub = f"{aid}-{k}"
         sf = os.path.join(HERE, "글", sub)
         os.makedirs(sf, exist_ok=True)

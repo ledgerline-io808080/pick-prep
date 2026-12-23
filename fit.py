@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+글자수 1500~2000자 맞추기 (2026-12-23 제프). enrich.apply 가 부른다.
+- 짧으면: 최근 경기 기록에서 계산한 세부 표, 출전 많은 선수 표를 더 넣는다 (없는 내용은 만들지 않음).
+- 길면: 덜 중요한 데이터 줄부터 뺀다 (다시 쓴 분석 문단은 건드리지 않음).
+"""
+import re
+
+LOW, HIGH = 1550, 1900  # 게시되면 경기 시각 줄·링크가 70~100자 더 붙음
+
+
+def size(text):
+    n = 0
+    for ln in (text.split("\n") if isinstance(text, str) else text):
+        s = ln.strip()
+        if not s or s.startswith(("@@", "|---")):
+            continue
+        if s.startswith("|"):
+            s = "".join(c.strip() for c in s.strip("|").split("|"))
+        n += len(re.sub(r"^(#+\s*|[◆■▣]\s*)", "", s).replace("**", ""))
+    return n
+
+
+# ---------- 짧을 때 ----------
+def recent_detail(home, away, hrec, arec, football):
+    if not hrec or not arec:
+        return []
+
+    def rec(games):
+        w = sum(g["result"] == "승" for g in games)
+        d = sum(g["result"] == "무" for g in games)
+        l = len(games) - w - d
+        return (f"{w}승 {d}무 {l}패" if d else f"{w}승 {l}패") if games else "-"
+
+    def col(r):
+        n = len(r)
+        unit = "골" if football else "점"
+        wins = [g for g in r if g["result"] == "승"]
+        big = max(wins, key=lambda g: g["pf"] - g["pa"], default=None)
+        rows = [f"{(sum(g['pf'] - g['pa'] for g in r)) / n:+.1f}{unit}",
+                rec([g for g in r if g["home"]]), rec([g for g in r if not g["home"]]),
+                f"{r[-1]['opp']} {r[-1]['pf']}-{r[-1]['pa']} {r[-1]['result']}",
+                f"{big['opp']} {big['pf']}-{big['pa']}" if big else "-"]
+        if football:
+            rows += [f"{sum(g['pa'] == 0 for g in r)}경기", f"{sum(g['pf'] > 0 for g in r)}경기"]
+        return rows
+
+    names = ["경기당 평균 득실차", "홈 경기 성적", "원정 경기 성적", "직전 경기 결과", "가장 크게 이긴 경기"]
+    if football:
+        names += ["무실점 경기", "득점한 경기"]
+    h, a = col(hrec), col(arec)
+    out = [f"### 최근 {min(len(hrec), len(arec))}경기 세부 기록", f"| 구분 | {home} | {away} |"]
+    out += [f"| {k} | {x} | {y} |" for k, x, y in zip(names, h, a)]
+    return out
+
+
+def squad_table(home, away, ht, hl, at, al):
+    import player_info as P
+    rows = []
+    for nm, tid, lg in ((home, ht, hl), (away, at, al)):
+        if not (tid and lg):
+            continue
+        try:
+            top = sorted(P._squad(lg, tid), key=lambda p: (-p["app"], p["pos"]))[:5]
+        except Exception:
+            continue
+        rows += [f"| {nm} | {p['name']} | {p['pos']} | {p['app']}경기 | {p['y']}회 |" for p in top]
+    return ["### 출전 기록이 많은 선수", "| 팀 | 선수 | 포지션 | 출전 | 경고 |"] + rows if rows else []
+
+
+# ---------- 길 때 ----------
+def _rows_per_team(lines, keep):
+    """선수 표에서 팀마다 keep 줄만 남김"""
+    out, seen, on = [], {}, False
+    for ln in lines:
+        if ln.startswith("| 팀 |"):
+            on, seen = True, {}
+        elif not ln.startswith("|"):
+            on = False
+        elif on:
+            team = ln.split("|")[1].strip()
+            seen[team] = seen.get(team, 0) + 1
+            if seen[team] > keep:
+                continue
+        out.append(ln)
+    return out
+
+
+def _starts(*p):
+    return lambda ls: [x for x in ls if not x.startswith(p)]
+
+
+def _cards(ls):
+    return [x for x in ls if not x.startswith("카드가 많이") and not re.match(r"· .*\(경고 \d+회", x)]
+
+
+def _h2h(ls):
+    out, n, on = [], 0, False
+    for x in ls:
+        if x.startswith("| 날짜 |"):
+            on, n = True, 0
+        elif not x.startswith("|"):
+            on = False
+        elif on:
+            n += 1
+            if n > 3:
+                continue
+        out.append(x)
+    return out
+
+
+def _short_lists(ls):
+    def cut(x):
+        m = re.match(r"(· [^:]+: )(.*)$", x)
+        if not m:
+            return x
+        items = re.findall(r"[^,(]+\([^)]*\)", m.group(2))
+        return m.group(1) + ", ".join(i.strip() for i in items[:4]) + f" 외 {len(items) - 4}명" if len(items) > 4 else x
+    return [cut(x) for x in ls]
+
+
+TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "득실 마진은"), _cards, _starts("4) ", "5) "),
+         _starts("실내 경기라"), lambda ls: _rows_per_team(ls, 3), _short_lists, lambda ls: _rows_per_team(ls, 2),
+         lambda ls: [x for x in ls if not ("선두와 승점" in x or "선두로 " in x)], _h2h,
+         lambda ls: [x for x in ls if " 최근 경기: " not in x], _starts("| 경기당 득점 (시즌", "| 경기당 실점 (시즌", "| 평균 득점 (시즌", "| 평균 실점 (시즌"),
+         lambda ls: [x for x in ls if not (" 경기에서 경기당 " in x or x.startswith("휴식 일수는"))],
+         _starts("| 경기당 승점 |", "| 경기당 득점 |", "| 경기당 실점 |", "| 최근 5경기 소화", "| 최근 3경기 소화"), lambda ls: _rows_per_team(ls, 1)]
+
+
+def tidy(lines):
+    """내용 없이 남은 표 머리글·소제목 제거"""
+    out = []
+    for i, ln in enumerate(lines):
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        if re.match(r"\| (팀|날짜|구분) \|", ln) and not nxt.startswith("|"):
+            continue
+        out.append(ln)
+    res = []
+    for i, ln in enumerate(out):
+        if ln.startswith("#") and (i + 1 >= len(out) or out[i + 1].startswith("#")):
+            continue
+        res.append(ln)
+    return res
+
+
+def fit(body, heads, blocks, extras):
+    """단일 경기 글. (heads 줄, blocks 줄)을 돌려줌. extras = 짧을 때 더할 묶음 목록(앞에서부터)."""
+    total = lambda: size(body) + size(heads) + size(blocks)
+    for make in extras:
+        if total() >= LOW:
+            break
+        try:
+            add = make()
+        except Exception as e:
+            print(f"  [추가 표 건너뜀] {str(e)[:60]}")
+            continue
+        if add:  # 마지막 관전 포인트 소제목 앞에
+            pos = next((k for k in range(len(blocks) - 1, -1, -1) if blocks[k].startswith("#")), len(blocks))
+            blocks = blocks[:pos] + add + blocks[pos:]
+    for trim in TRIMS:
+        if total() <= HIGH:
+            break
+        heads, blocks = tidy(trim(heads)), tidy(trim(blocks))
+    n = total()
+    if not LOW - 50 <= n <= HIGH + 50:
+        print(f"  [글자수 {'부족' if n < LOW else '초과'}] 본문 {n}자 (목표 1500~2000)")
+    return heads, blocks

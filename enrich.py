@@ -845,6 +845,25 @@ def build_sections(folder, post, board):
     return out
 
 
+def _fit(folder, m, sport, body, heads, blocks):
+    try:
+        import fit
+        m = _with_en(m)
+        mk = _load(os.path.join(folder, "match_1.json"))
+        ko = mk.get("kickoff_kst") or mk.get("cutoff_kst")
+        foot = sport == "football"
+        extras = []
+        if sport != "volleyball":
+            extras.append(lambda: fit.recent_detail(m["home"], m["away"], _recent(folder, 1, "home", m.get("home_en"), ko, sport),
+                                                    _recent(folder, 1, "away", m.get("away_en"), ko, sport), foot))
+        if foot:
+            extras.append(lambda: fit.squad_table(m["home"], m["away"], *_tid(m.get("home_en") or ""), *_tid(m.get("away_en") or "")))
+        return fit.fit(body, heads, blocks, extras)
+    except Exception as e:
+        print(f"  [글자수 맞추기 건너뜀] {str(e)[:80]}")
+        return heads, blocks
+
+
 def apply(folder, post, board):
     """본문(post['body'])에 데이터 구역을 끼운 새 본문을 돌려준다. 실패하면 원래 본문."""
     body = clean(post.get("body", ""))
@@ -857,6 +876,10 @@ def apply(folder, post, board):
     secs = build_sections(folder, post, board)
     blocks = {i: v[1] for i, v in secs.items()}
     heads = {i: v[0] for i, v in secs.items()}
+    if len(ms) == 1:  # 글자수 1500~2000자 맞추기 (2026-12-23 제프)
+        heads[1], blocks[1] = _fit(folder, ms[0], sport, body, heads.get(1, []), blocks.get(1, []))
+        if not blocks[1]:
+            del blocks[1]
     if not blocks:
         return body
     new = insert_blocks_d(body, blocks, heads, ms) if sport == "volleyball" else insert_blocks(body, blocks, heads)

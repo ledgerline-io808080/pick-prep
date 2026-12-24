@@ -54084,5 +54084,59 @@
     "subs": [],
     "resplits": 0,
     "labels": {}
+  },
+  "ls2546921": {
+    "at": "2026-12-24 13:26",
+    "board": "ls_soccer",
+    "status": "묶음 나눔 - 경기 0개",
+    "tries": 0,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
+  },
+  "ls1245138-m1": {
+    "at": "2026-12-24 13:26",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-24T19:00|수원KT|안양정관장",
+      "naver:daum80109294"
+    ],
+    "kickoff": "12/24(목) 19:00 KST",
+    "kickoff_kst": "2026-12-24T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 수원 KT vs 안양 정관장 경기 일정·전력 분석 | KBL분석 스포츠집중분석"
+  },
+  "ls1245138-m2": {
+    "at": "2026-12-24 13:27",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-24T19:00|부산KCC|원주DB",
+      "naver:daum80109293"
+    ],
+    "kickoff": "12/24(목) 19:00 KST",
+    "kickoff_kst": "2026-12-24T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 부산 KCC vs 원주 DB 경기 일정·전력 분석 | KBL분석 스포츠집중분석"
+  },
+  "ls1245138": {
+    "at": "2026-12-24 13:26",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "묶음 나눔 - 경기 2개",
+    "subs": [
+      "ls1245138-m1",
+      "ls1245138-m2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245138-m1": [
+        "수원 KT vs 안양 정관장"
+      ],
+      "ls1245138-m2": [
+        "부산 KCC vs 원주 DB"
+      ]
+    }
   }
 }

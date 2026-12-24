@@ -54138,5 +54138,79 @@
         "부산 KCC vs 원주 DB"
       ]
     }
+  },
+  "ls2546926": {
+    "at": "2026-12-24 15:07",
+    "board": "ls_soccer",
+    "status": "묶음 나눔 - 경기 2개",
+    "tries": 0,
+    "subs": [
+      "ls2546926-3",
+      "ls2546926-5"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls2546926-3": [
+        "빠따니 FC vs 촌부리 FC"
+      ],
+      "ls2546926-5": [
+        "람푼 워리어스 FC vs 랏차부리 미트르 폴 FC"
+      ]
+    }
+  },
+  "ls2546926-3": {
+    "at": "2026-12-24 15:07",
+    "board": "ls_soccer",
+    "tries": 1,
+    "status": "빅리그 아님 - 게시 안 함",
+    "title": "[타이 리그1 프리뷰] 빠따니 FC vs 촌부리 FC"
+  },
+  "ls2546926-5": {
+    "at": "2026-12-24 15:08",
+    "board": "ls_soccer",
+    "tries": 1,
+    "status": "빅리그 아님 - 게시 안 함",
+    "title": "[타이 리그1 프리뷰] 람푼 워리어스 FC vs 랏차부리 미트르 폴 FC"
+  },
+  "ls1245149-m1": {
+    "at": "2026-12-24 15:08",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 수원 KT vs 안양 정관장",
+    "match_keys": [
+      "2026-12-24T19:00|수원KT|안양정관장",
+      "naver:daum80109294"
+    ]
+  },
+  "ls1245149-m2": {
+    "at": "2026-12-24 15:09",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 부산 KCC vs 원주 DB",
+    "match_keys": [
+      "2026-12-24T19:00|부산KCC|원주DB",
+      "naver:daum80109293"
+    ]
+  },
+  "ls1245149": {
+    "at": "2026-12-24 15:08",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "묶음 나눔 - 경기 2개",
+    "subs": [
+      "ls1245149-m1",
+      "ls1245149-m2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245149-m1": [
+        "수원 KT vs 안양 정관장"
+      ],
+      "ls1245149-m2": [
+        "부산 KCC vs 원주 DB"
+      ]
+    }
   }
 }

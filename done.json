@@ -55117,5 +55117,77 @@
     "kickoff_kst": "2026-12-27T00:00:00+09:00",
     "status": "전달 완료",
     "title": "[잉글랜드 챔피언십] 울버햄튼 vs 스완지 시티 경기 일정·전력 분석 | 해외축구분석 스포츠분석"
+  },
+  "ls2547015": {
+    "at": "2026-12-26 22:35",
+    "board": "ls_soccer",
+    "status": "가져오기 실패 - 건너뜀",
+    "tries": 1,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
+  },
+  "ls1245268": {
+    "at": "2026-12-26 22:48",
+    "board": "ls_basketball",
+    "status": "묶음 나눔 - 경기 4개",
+    "tries": 0,
+    "subs": [
+      "ls1245268-1",
+      "ls1245268-2",
+      "ls1245268-3",
+      "ls1245268-4"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245268-1": [
+        "원주 DB vs 안양 정관장"
+      ],
+      "ls1245268-2": [
+        "KB스타즈 vs 하나은행"
+      ],
+      "ls1245268-3": [
+        "BNK 썸 vs 우리은행"
+      ],
+      "ls1245268-4": [
+        "수원 KT vs 부산 KCC"
+      ]
+    }
+  },
+  "ls1245268-1": {
+    "at": "2026-12-26 22:48",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 원주 DB vs 안양 정관장 핵심 정리",
+    "match_keys": [
+      "2026-12-26T14:00|안양정관장|원주DB"
+    ]
+  },
+  "ls1245268-2": {
+    "at": "2026-12-26 22:51",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [],
+    "status": "경기 확인 실패 - 게시 안 함",
+    "title": "[WKBL] KB스타즈 vs 하나은행 경기 일정·전력 분석 | WKBL분석 스포츠집중분석"
+  },
+  "ls1245268-3": {
+    "at": "2026-12-26 22:54",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [],
+    "status": "경기 확인 실패 - 게시 안 함",
+    "title": "[WKBL] BNK 썸 vs 우리은행 경기 일정·전력 분석 | WKBL분석 스포츠일간분석"
+  },
+  "ls1245268-4": {
+    "at": "2026-12-26 22:57",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 수원 KT vs 부산 KCC 핵심 정리",
+    "match_keys": [
+      "2026-12-26T16:30|부산KCC|수원KT"
+    ]
   }
 }

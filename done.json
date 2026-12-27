@@ -55688,5 +55688,14 @@
         "SOOP 수퍼스 vs 현대건설"
       ]
     }
+  },
+  "ls2547047": {
+    "at": "2026-12-27 14:03",
+    "board": "ls_soccer",
+    "status": "묶음 나눔 - 경기 0개",
+    "tries": 0,
+    "subs": [],
+    "resplits": 0,
+    "labels": {}
   }
 }

@@ -749,6 +749,13 @@ def fallback(boards, done, summary, submit):
                 break
 
 
+def urgency(title):
+    """큰 리그 글 먼저, 그 안에서는 경기 수가 적은 글 먼저 (2026-12-27: 16경기 묶음 뒤에 밀려 EPL 4경기를 놓침)."""
+    m = re.search(r"(\d+)\s*경기", title or "")
+    big = re.search(r"EPL|프리미어|라리가|분데스|세리에|리그\s*[앙1]|챔피언스|유로파|NBA|KBL|V\s*리그", title or "")
+    return (0 if big else 1, int(m.group(1)) if m else 1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=1, help="가져올 최신 글 개수 (기본 1)")
@@ -822,7 +829,7 @@ def main():
                     if d not in days or should_skip(done.get(aid), done):
                         continue
                     seen.setdefault(aid, stamp)
-                    queue.append((seen[aid], 1, board, aid))
+                    queue.append((seen[aid], 1, board, aid, title))
                     print(f"  새 글 {aid} (처음 발견 {seen[aid]}) {title[:40]}")
             else:
                 code, out = run(["cafe_fetch.py", "--url", board["board_url"], "--count", str(args.count)],
@@ -839,11 +846,11 @@ def main():
                         save_done(done)
                         continue
                     t = art_.get("date", stamp)
-                    queue.append((t, 0, board, aid))
+                    queue.append((t, 0, board, aid, art_.get("title", "")))
                     print(f"  새 글 {aid} (작성 {t})")
         save_seen(seen)
-        queue.sort(key=lambda x: (x[0], x[1]))  # 시각이 같으면 카페 먼저
-        for t, _, board, aid in queue[:12]:
+        queue.sort(key=lambda x: (urgency(x[4]), x[0], x[1]))  # 큰 리그·작은 묶음 먼저 (2026-12-27), 같으면 올라온 순
+        for t, _, board, aid, _title in queue[:12]:
             if time.time() - START > BUDGET:
                 print(f"\n[시간 제한 {BUDGET // 60}분] 남은 글은 다음 실행 때 처리")
                 break

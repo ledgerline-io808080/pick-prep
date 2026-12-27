@@ -110,6 +110,46 @@ def _h2h(ls):
     return out
 
 
+_PARTICLE = {"van", "de", "von", "da", "di", "del", "der", "den", "el", "al", "le", "la", "dos", "st.", "mac"}
+
+
+def _surname(name):
+    p = name.split()
+    if len(p) < 2 or re.search("[가-힣]", name):
+        return name
+    k = len(p) - 1
+    while k > 1 and p[k - 1].lower() in _PARTICLE:
+        k -= 1
+    return " ".join(p[k:])
+
+
+def _short_lineup(ls):
+    """선발 명단은 성만 적고 안내 문장을 줄인다 (같은 팀에 같은 성이 있으면 전체 이름)."""
+    out, on = [], False
+    for x in ls:
+        if x.startswith("#"):
+            on = "선발 라인업" in x
+        elif on and x.startswith("출전 기록 등을"):
+            x = "예상 명단이며 실제와 다를 수 있습니다."
+        elif on and x.startswith("· ") and ": " in x:
+            head, names = x.split(": ", 1)
+            names = names.split(", ")
+            last = [_surname(n) for n in names]
+            x = head + ": " + ", ".join(n if last.count(s) > 1 else s for n, s in zip(names, last))
+        out.append(x)
+    return out
+
+
+def _injuries(keep):
+    def cut(x):
+        m = re.match(r"(· [^:]+: )(.*?)(?: 외 (\d+)명)?$", x)
+        items = re.findall(r"[^,(]+\([^)]*\)", m.group(2)) if m else []
+        if len(items) <= keep:
+            return x
+        return m.group(1) + ", ".join(i.strip() for i in items[:keep]) + f" 외 {len(items) - keep + int(m.group(3) or 0)}명"
+    return lambda ls: [cut(x) for x in ls]
+
+
 def _short_lists(ls):
     def cut(x):
         m = re.match(r"(· [^:]+: )(.*)$", x)
@@ -120,13 +160,15 @@ def _short_lists(ls):
     return [cut(x) for x in ls]
 
 
-TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "득실 마진은"), _cards, _starts("4) ", "5) "),
+TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "득실 마진은"), _short_lineup, _cards, _starts("4) ", "5) "),
          _starts("실내 경기라"), lambda ls: _rows_per_team(ls, 3), _short_lists, lambda ls: _rows_per_team(ls, 2),
          lambda ls: [x for x in ls if not ("선두와 승점" in x or "선두로 " in x)], _h2h,
          lambda ls: [x for x in ls if " 최근 경기: " not in x], _starts("| 경기당 득점 (시즌", "| 경기당 실점 (시즌", "| 평균 득점 (시즌", "| 평균 실점 (시즌"),
          lambda ls: [x for x in ls if not (" 경기에서 경기당 " in x or x.startswith("휴식 일수는"))],
          _starts("| 경기당 승점 |", "| 경기당 득점 |", "| 경기당 실점 |", "| 최근 5경기 소화", "| 최근 3경기 소화"), lambda ls: _rows_per_team(ls, 1),
-         lambda ls: [x for x in ls if not (x.startswith(("## 선발 라인업", "## 예상 선발", "경기 전 발표된", "출전 기록 등을")) or re.match(r"· [^:]+: [^(]*(, [^(]*){4,}$", x))]]
+         _injuries(3), _starts("3) "), lambda ls: [x for x in ls if x.startswith("|") or "순위는 " not in x], _injuries(2),
+         _starts("이번 시즌 리그 공격 포인트", "팀별 시즌 부문", "두 팀의 직전 경기 후 휴식"), _injuries(1), _starts("2) "),
+         lambda ls: [x for x in ls if not (x.startswith(("## 선발 라인업", "## 예상 선발", "경기 전 발표된", "출전 기록 등을", "예상 명단이며")) or re.match(r"· [^:]+: [^(]*(, [^(]*){4,}$", x))]]
 
 
 def tidy(lines):

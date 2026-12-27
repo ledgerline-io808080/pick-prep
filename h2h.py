@@ -262,7 +262,21 @@ def _daum_seasons(code):
     return _daum_cache[key]
 
 
+_daum_down = [False]
+_DAUM_FLAG = os.path.join(__import__("tempfile").gettempdir(), "daum_down.flag")
+
+
+def _daum_flag_fresh():
+    try:
+        return time.time() - os.path.getmtime(_DAUM_FLAG) < 1200
+    except OSError:
+        return False
+
+
 def _daum_get(code, fr, to, season=None):
+    if _daum_down[0] or _daum_flag_fresh():  # 2026-12-27: 경기마다 다시 기다려 묶음 나누기가 18분 걸리고 EPL 4경기를 놓침
+        raise requests.exceptions.ConnectionError("다음 스포츠 응답 없음 (이번 실행에서 이미 실패)")
+    timeouts = 0
     for attempt in range(3):
         try:
             params = {"leagueCode": code, "fromDate": fr.replace("-", ""), "toDate": to.replace("-", "")}
@@ -271,9 +285,17 @@ def _daum_get(code, fr, to, season=None):
             r = requests.get(DAUM, params=params, timeout=25, headers={"User-Agent": "Mozilla/5.0"})
             if r.ok:
                 return [g for day in ((r.json().get("document") or {}).get("schedule") or {}).values() for g in day]
-        except (requests.exceptions.RequestException, ValueError):
+        except requests.exceptions.RequestException:
+            timeouts += 1
+        except ValueError:
             pass
         time.sleep(2)
+    if timeouts == 3:
+        _daum_down[0] = True
+        try:
+            open(_DAUM_FLAG, "w").close()
+        except OSError:
+            pass
     raise requests.exceptions.ConnectionError(f"다음 스포츠 응답 없음 ({code})")
 
 

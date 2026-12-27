@@ -55697,5 +55697,46 @@
     "subs": [],
     "resplits": 0,
     "labels": {}
+  },
+  "ls1245311-m1": {
+    "at": "2026-12-27 15:15",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[WKBL] KB스타즈 vs 신한은행",
+    "match_keys": [
+      "2026-12-27T16:00|KB스타즈|신한은행",
+      "naver:daum80110926"
+    ]
+  },
+  "ls1245311-m2": {
+    "at": "2026-12-27 15:17",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 창원 LG vs 고양 소노",
+    "match_keys": [
+      "2026-12-27T16:30|고양소노|창원LG",
+      "naver:daum80109302"
+    ]
+  },
+  "ls1245311": {
+    "at": "2026-12-27 15:15",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "묶음 나눔 - 경기 2개",
+    "subs": [
+      "ls1245311-m1",
+      "ls1245311-m2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245311-m1": [
+        "KB스타즈 vs 신한은행"
+      ],
+      "ls1245311-m2": [
+        "창원 LG vs 고양 소노"
+      ]
+    }
   }
 }

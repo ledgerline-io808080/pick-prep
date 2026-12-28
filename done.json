@@ -56102,5 +56102,44 @@
         "크리스탈 팰리스 FC vs 아스널"
       ]
     }
+  },
+  "ls1245347-m1": {
+    "at": "2026-12-28 11:06",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-28T19:00|수원KT|원주DB"
+    ],
+    "kickoff": "12/28(월) 19:00 KST",
+    "kickoff_kst": "2026-12-28T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 원주 DB vs 수원 KT 경기 일정·전력 분석 | KBL분석 스포츠일간분석"
+  },
+  "ls1245347-m2": {
+    "at": "2026-12-28 11:09",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [],
+    "status": "경기 확인 실패 - 게시 안 함",
+    "title": "[WKBL] 하나은행 vs 삼성생명"
+  },
+  "ls1245347": {
+    "at": "2026-12-28 11:06",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "묶음 나눔 - 경기 2개",
+    "subs": [
+      "ls1245347-m1",
+      "ls1245347-m2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245347-m1": [
+        "원주 DB vs 수원 KT"
+      ],
+      "ls1245347-m2": [
+        "하나은행 vs 삼성생명"
+      ]
+    }
   }
 }

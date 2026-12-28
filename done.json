@@ -56155,9 +56155,9 @@
     "title": "[A리그 프리뷰] 시드니 FC vs 맥아더 FC"
   },
   "ls1722313": {
-    "at": "2026-12-28 15:40",
+    "at": "2026-12-28 15:52",
     "board": "ls_baseball",
-    "tries": 16,
+    "tries": 17,
     "alerted": "2026-12-28 13:33",
     "status": "대조 불일치"
   },
@@ -56169,5 +56169,46 @@
     "subs": [],
     "resplits": 0,
     "labels": {}
+  },
+  "ls1245360-m1": {
+    "at": "2026-12-28 15:48",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[KBL] 원주 DB vs 수원 KT",
+    "match_keys": [
+      "2026-12-28T19:00|수원KT|원주DB",
+      "naver:daum80109303"
+    ]
+  },
+  "ls1245360-m2": {
+    "at": "2026-12-28 15:50",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "중복 경기 - 게시 안 함",
+    "title": "[WKBL] 하나은행 vs 삼성생명",
+    "match_keys": [
+      "2026-12-28T19:00|삼성생명|하나은행",
+      "naver:daum80110927"
+    ]
+  },
+  "ls1245360": {
+    "at": "2026-12-28 15:48",
+    "board": "ls_basketball",
+    "tries": 1,
+    "status": "묶음 나눔 - 경기 2개",
+    "subs": [
+      "ls1245360-m1",
+      "ls1245360-m2"
+    ],
+    "resplits": 0,
+    "labels": {
+      "ls1245360-m1": [
+        "원주 DB vs 수원 KT"
+      ],
+      "ls1245360-m2": [
+        "하나은행 vs 삼성생명"
+      ]
+    }
   }
 }

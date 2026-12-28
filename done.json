@@ -56116,23 +56116,28 @@
     "title": "[KBL] 원주 DB vs 수원 KT 경기 일정·전력 분석 | KBL분석 스포츠일간분석"
   },
   "ls1245347-m2": {
-    "at": "2026-12-28 11:09",
+    "at": "2026-12-28 11:11",
     "board": "ls_basketball",
-    "tries": 1,
-    "match_keys": [],
-    "status": "경기 확인 실패 - 게시 안 함",
-    "title": "[WKBL] 하나은행 vs 삼성생명"
+    "tries": 2,
+    "match_keys": [
+      "2026-12-28T19:00|삼성생명|하나은행",
+      "naver:daum80110927"
+    ],
+    "kickoff": "12/28(월) 19:00 KST",
+    "kickoff_kst": "2026-12-28T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[WKBL] 하나은행 vs 삼성생명 경기 일정·전력 분석 | WKBL분석 스포츠집중분석"
   },
   "ls1245347": {
-    "at": "2026-12-28 11:06",
+    "at": "2026-12-28 11:11",
     "board": "ls_basketball",
-    "tries": 1,
+    "tries": 2,
     "status": "묶음 나눔 - 경기 2개",
     "subs": [
       "ls1245347-m1",
       "ls1245347-m2"
     ],
-    "resplits": 0,
+    "resplits": 1,
     "labels": {
       "ls1245347-m1": [
         "원주 DB vs 수원 KT"
@@ -56141,5 +56146,12 @@
         "하나은행 vs 삼성생명"
       ]
     }
+  },
+  "ls2547082": {
+    "at": "2026-12-28 11:14",
+    "board": "ls_soccer",
+    "tries": 1,
+    "status": "빅리그 아님 - 게시 안 함",
+    "title": "[A리그 프리뷰] 시드니 FC vs 맥아더 FC"
   }
 }

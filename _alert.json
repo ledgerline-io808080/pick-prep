@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-27 00:38",
+  "at": "2026-12-28 13:33",
   "rows": [
     {
-      "aid": "ls2547015",
-      "board": "ls_soccer",
-      "status": "가져오기 실패 - 건너뜀",
+      "aid": "ls1722313",
+      "board": "ls_baseball",
+      "status": "대조 불일치",
       "tries": 2,
       "title": ""
     }

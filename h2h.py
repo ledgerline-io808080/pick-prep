@@ -849,16 +849,20 @@ def kbl_match(m, article_time=None):
                      params={"fromDate": start.strftime("%Y%m%d"), "toDate": end.strftime("%Y%m%d"), "tcodeList": "all"})
     r.raise_for_status()
     key = {k: re.sub(r"\s+", "", m[k]) for k in ("home", "away")}
-    cands = []
+    cands, easl = [], set()
     for g in r.json():
         h, a = re.sub(r"\s+", "", g["tnameH"]), re.sub(r"\s+", "", g["tnameA"])
         if not ((key["home"] in h and key["away"] in a) or (key["home"] in a and key["away"] in h)) or "취소" in str(g.get("gameStatus", "")):
             continue
-        cands.append(datetime.datetime.strptime(g["gameDate"] + g["gameStart"], "%Y%m%d%H%M").replace(tzinfo=KST))
+        t = datetime.datetime.strptime(g["gameDate"] + g["gameStart"], "%Y%m%d%H%M").replace(tzinfo=KST)
+        cands.append(t)
+        if g.get("seasonCategoryName") == "EASL":  # KBL 일정엔 EASL 경기도 섞여 있음 (2026-12-29: 마카오–KCC 가 [KBL]로 올라감)
+            easl.add(t)
     cands = [c for c in cands if start <= c <= end]
     if not cands:
         raise RuntimeError("KBL 공식 일정에서 경기를 찾지 못함")
-    return _official_result(m, "KBL 공식", _pick_game(cands, base), "KBL", now)
+    ko = _pick_game(cands, base)
+    return _official_result(m, "KBL 공식", ko, "EASL" if ko in easl else "KBL", now)
 
 
 def nba_match(m, article_time=None):

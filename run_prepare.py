@@ -149,14 +149,14 @@ def official_leagues(folder, post):
 # 축구 외 종목 네이버 리그명 → 회원들이 흔히 쓰는 이름
 LEAGUE_SHORT = {"프로농구": "KBL", "미국프로농구": "NBA", "메이저리그": "MLB", "일본프로야구": "NPB", "KBO리그": "KBO",
                 "여자배구": "V리그 여자부", "남자배구": "V리그 남자부"}
-LEAGUE_SEEN = ("KBL", "NBA", "MLB", "NPB", "KBO", "KOVO", "V리그", "프로농구", "WKBL", "준플레이오프", "플레이오프", "한국시리즈")
+LEAGUE_SEEN = ("EASL", "KBL", "NBA", "MLB", "NPB", "KBO", "KOVO", "V리그", "프로농구", "WKBL", "준플레이오프", "플레이오프", "한국시리즈")
 
 
 SEO_KW = ("스포츠분석", "스포츠일간분석", "스포츠집중분석")
 # 2026-12-18 제프: 리그·종목 키워드(EPL분석·NBA분석 …) + 일반 키워드 1개를 제목 끝에 ' | EPL분석 스포츠일간분석' 모양으로 붙임 (베팅 용어는 안 씀)
 SEO_LEAGUE_KW = [("프리미어리그", "EPL분석"), ("라리가", "라리가분석"), ("분데스리가", "분데스리가분석"), ("세리에", "세리에A분석"),
                  ("리그앙", "리그앙분석"), ("리그1", "리그앙분석"), ("챔피언스리그", "챔피언스리그분석"), ("UCL", "챔피언스리그분석"),
-                 ("유로파", "유로파리그분석"), ("컨퍼런스", "컨퍼런스리그분석"), ("K리그", "K리그분석"), ("NBA", "NBA분석"), ("WKBL", "WKBL분석"),
+                 ("유로파", "유로파리그분석"), ("컨퍼런스", "컨퍼런스리그분석"), ("K리그", "K리그분석"), ("NBA", "NBA분석"), ("WKBL", "WKBL분석"), ("EASL", "EASL분석"),
                  ("KBL", "KBL분석"), ("프로농구", "KBL분석"), ("V-리그", "V리그분석"), ("V리그", "V리그분석"), ("MLB", "MLB분석"),
                  ("KBO", "KBO분석"), ("NPB", "NPB분석")]
 SEO_SPORT_KW = {"football": "해외축구분석", "basketball": "농구분석", "volleyball": "배구분석", "baseball": "야구분석",
@@ -185,6 +185,9 @@ def fix_title(title, leagues, style, combo, sport="football", group=0):
     head, rest = (m.group(1), m.group(2)) if m else ("", title)
     if not ls:
         return title
+    if ls == ["EASL"]:  # Claude가 [KBL]로 써도 공식 일정이 EASL이면 바꿈
+        head = "EASL"
+        title = f"[{head}] {rest}"
     if sport != "football" and not group and any(w in head for w in LEAGUE_SEEN + tuple(ls)):
         r0 = rest if "전력 분석" in rest else re.sub(r"\s+(핵심 정리|분석|프리뷰)$", "", rest).strip()  # 2026-12-18 제목 끝에 정보 키워드
         sfx = "" if "전력 분석" in r0 else (" 전력 분석" if (combo or " · " in r0) else " 경기 일정·전력 분석")

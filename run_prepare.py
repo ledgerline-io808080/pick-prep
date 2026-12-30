@@ -16,7 +16,7 @@ run_pick.py
 처리 기록: done.json (글 번호별 결과)
 """
 import argparse
-from big_league import is_big_match, is_uefa_title, star_game, intl_ok
+from big_league import is_big_match, is_uefa_title, star_game, intl_ok, BIG_NAMES
 import datetime
 import json
 import os
@@ -511,6 +511,12 @@ def process(aid, submit, done, board, reuse=False):
             mp = os.path.join(HERE, folder, f"match_{i}.json")
             mk = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
             if not is_target(post, m, mk):
+                if not mk and any(n in post.get("title", "") for n in BIG_NAMES):
+                    # 제목은 빅리그인데 경기를 못 찾은 것은 결론이 아니라 확인 실패 → 다음 실행 때 다시 (2026-12-30)
+                    result.update(status=CHECK_FAIL, title=post.get("title", ""))
+                    done[aid] = result
+                    print(f"\n[{aid}] {m.get('home')} vs {m.get('away')}: 빅리그 경기인데 일정 확인 실패 → 다시 시도합니다")
+                    return result
                 result.update(status="빅리그 아님 - 게시 안 함", title=post.get("title", ""))
                 done[aid] = result
                 print(f"\n[{aid}] {m.get('home')} vs {m.get('away')} ({mk.get('league_ko') or mk.get('league') or '리그 모름'}): "

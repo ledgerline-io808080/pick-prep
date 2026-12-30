@@ -160,6 +160,23 @@ def _short_lists(ls):
     return [cut(x) for x in ls]
 
 
+def _drop_table(first, intro=()):
+    """머리글 뒤 첫 줄이 first 로 시작하는 표를 통째로 뺌 (선발 명단을 남기려고, 2026-12-30)."""
+    def cut(ls):
+        out, i = [], 0
+        while i < len(ls):
+            if ls[i].startswith("|") and (ls[i].startswith(first) or (i + 1 < len(ls) and ls[i + 1].startswith(first))):
+                i += 1
+                while i < len(ls) and ls[i].startswith("|") and not ls[i].startswith("| 구분 |"):
+                    i += 1
+                continue
+            if not (intro and any(w in ls[i] for w in intro) and not ls[i].startswith(("|", "#"))):
+                out.append(ls[i])
+            i += 1
+        return out
+    return cut
+
+
 TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "득실 마진은"), _short_lineup, _cards, _starts("4) ", "5) "),
          _starts("실내 경기라"), lambda ls: _rows_per_team(ls, 3), _short_lists, lambda ls: _rows_per_team(ls, 2),
          lambda ls: [x for x in ls if not ("선두와 승점" in x or "선두로 " in x)], _h2h,
@@ -168,6 +185,9 @@ TRIMS = [_starts("공격과 수비를 맞대"), _starts("경기당 승점은", "
          _starts("| 경기당 승점 |", "| 경기당 득점 |", "| 경기당 실점 |", "| 최근 5경기 소화", "| 최근 3경기 소화"), lambda ls: _rows_per_team(ls, 1),
          _injuries(3), _starts("3) "), lambda ls: [x for x in ls if x.startswith("|") or "순위는 " not in x], _injuries(2),
          _starts("이번 시즌 리그 공격 포인트", "팀별 시즌 부문", "두 팀의 직전 경기 후 휴식"), _injuries(1), _starts("2) "),
+         # 선발 명단을 빼기 전에 휴식일 표 → 상대 전적 표 → 주요 선수 표 → 최근 흐름 표 순으로 먼저 뺌 (2026-12-30 제프)
+         _drop_table("| 직전 경기 |", ("휴식 일수",)), _drop_table("| 날짜 |", ("차례 맞대결",)),
+         _drop_table("| 팀 | 선수 |", ("공격 포인트", "ESPN 기록")), _drop_table("| 최근 전적 |"),
          lambda ls: [x for x in ls if not (x.startswith(("## 선발 라인업", "## 예상 선발", "경기 전 발표된", "출전 기록 등을", "예상 명단이며")) or re.match(r"· [^:]+: [^(]*(, [^(]*){4,}$", x))]]
 
 

@@ -57693,5 +57693,18 @@
     "subs": [],
     "resplits": 0,
     "labels": {}
+  },
+  "ls1245491": {
+    "at": "2026-12-31 11:09",
+    "board": "ls_basketball",
+    "tries": 1,
+    "match_keys": [
+      "2026-12-31T19:00|고양소노|수원KT",
+      "naver:daum80109306"
+    ],
+    "kickoff": "12/31(목) 19:00 KST",
+    "kickoff_kst": "2026-12-31T19:00:00+09:00",
+    "status": "전달 완료",
+    "title": "[KBL] 수원 KT vs 고양 소노 경기 일정·전력 분석 | KBL분석 스포츠집중분석"
   }
 }

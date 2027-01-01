@@ -856,6 +856,11 @@ def _fit(folder, m, sport, body, heads, blocks):
         if sport != "volleyball":
             extras.append(lambda: fit.recent_detail(m["home"], m["away"], _recent(folder, 1, "home", m.get("home_en"), ko, sport),
                                                     _recent(folder, 1, "away", m.get("away_en"), ko, sport), foot))
+        if sport == "volleyball" and ko:
+            import kovo_data
+            kd = lambda: kovo_data.match_data(m["home"], m["away"], ko)
+            extras.append(lambda: fit.volley_detail(m["home"], m["away"], kd()))
+            extras.append(lambda: fit.volley_h2h_sets(kd()))
         if foot:
             extras.append(lambda: fit.squad_table(m["home"], m["away"], *_tid(m.get("home_en") or ""), *_tid(m.get("away_en") or "")))
         try:  # 황소TV 라인업·결장 페이지 자료 (2026-12-23 제프)

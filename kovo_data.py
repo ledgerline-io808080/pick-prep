@@ -86,7 +86,8 @@ def _table(games):
             t["hl" if home else "al"] += not win
             opp = g["a"] if home else g["h"]
             t["res"].append({"date": f"{g['date'].month}.{g['date'].day}", "opp": SHORT.get(opp, opp), "pf": sw, "pa": sl,
-                             "result": "승" if win else "패", "home": home, "setpf": pf, "setpa": pa, "_d": g["date"]})
+                             "result": "승" if win else "패", "home": home, "setpf": pf, "setpa": pa, "_d": g["date"],
+                             "sets": [s if home else s[::-1] for s in g["sets"]]})
     order = sorted(st, key=lambda c: (-st[c]["pts"], -st[c]["w"], -(st[c]["sw"] / max(st[c]["sl"], 1)), -(st[c]["pf"] / max(st[c]["pa"], 1))))
     for n, c in enumerate(order, 1):
         t = st[c]

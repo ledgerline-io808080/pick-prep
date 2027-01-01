@@ -69,6 +69,40 @@ def squad_table(home, away, ht, hl, at, al):
     return ["### 출전 기록이 많은 선수", "| 팀 | 선수 | 포지션 | 출전 | 경고 |"] + rows if rows else []
 
 
+def volley_detail(home, away, d):
+    """배구 글이 짧을 때: 이번 시즌 경기 결과(KOVO)에서 계산한 세트 세부 기록 (2027-01-02 제프: 웬만하면 1500자 이상)."""
+    if not d:
+        return []
+
+    def col(res):
+        def rec(games):
+            w = sum(g["result"] == "승" for g in games)
+            return f"{w}승 {len(games) - w}패" if games else "-"
+        sets = [s for g in res for s in g["sets"]]
+        last = res[-1]
+        return [rec([g for g in res if g["sets"][0][0] > g["sets"][0][1]]),
+                rec([g for g in res if g["sets"][0][0] < g["sets"][0][1]]),
+                f"{sum(g['pf'] == 3 and g['pa'] == 0 for g in res)}경기", f"{sum(g['pf'] == 0 for g in res)}경기",
+                rec([g for g in res if g["pf"] + g["pa"] == 5]),
+                f"{sum(a > b for a, b in sets)}승 {sum(a < b for a, b in sets)}패",
+                f"{last['date'].replace('.', '/')} {last['opp']} {last['pf']}-{last['pa']} {last['result']}"]
+
+    names = ["1세트를 따낸 경기", "1세트를 내준 경기", "3-0 승리", "0-3 패배", "풀세트 경기 전적", "세트 단위 전적", "직전 경기 결과"]
+    h, a = col(d["st"][d["home"]]["res"]), col(d["st"][d["away"]]["res"])
+    return ["### 세트로 본 시즌 세부 기록", f"| 구분 | {home} | {away} |"] + [f"| {k} | {x} | {y} |" for k, x, y in zip(names, h, a)]
+
+
+def volley_h2h_sets(d):
+    """직전 맞대결의 세트별 점수."""
+    if not d or not d["h2h"]:
+        return []
+    import kovo_data
+    g = d["h2h"][-1]
+    sets = ", ".join(f"{k}세트 {a}-{b}" for k, (a, b) in enumerate(g["sets"], 1))
+    return ["### 직전 맞대결 세트별 점수",
+            f"{g['date']:%Y/%m/%d} {kovo_data.SHORT[g['h']]}(홈) {g['hs']}-{g['as']} {kovo_data.SHORT[g['a']]}: {sets}."]
+
+
 # ---------- 길 때 ----------
 def _rows_per_team(lines, keep):
     """선수 표에서 팀마다 keep 줄만 남김"""

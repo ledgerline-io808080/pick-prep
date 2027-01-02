@@ -39,7 +39,8 @@ def _get(url, **params):
     return r.json()
 
 
-_NAME_FIX = {"inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich",
+_NAME_FIX = {"estac troyes": "Troyes", "acf fiorentina": "Fiorentina", "athletic bilbao": "Athletic Club", "nacional": "C D Nacional",  # 2027-01-03 날씨·전력 누락
+             "inter milan": "Internazionale", "ac milan": "AC Milan", "bayern munchen": "Bayern Munich",
              "ogc nice": "Nice", "olympique lyonnais": "Lyon", "olympique de marseille": "Marseille",
              "stade brestois 29": "Brest", "cd nacional": "C.D. Nacional"}
 _TAGS = {"us", "ss", "ac", "as", "fc", "sc", "ssc", "rc", "cf", "ud", "cd", "fk", "sv", "sbv", "ca", "rcd", "rcde", "gd", "sl", "cs", "vfb", "vfl", "tsg", "calcio", "1"}

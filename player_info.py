@@ -256,6 +256,7 @@ def venue_weather(sport, home, kickoff, slugs=None, tids=None):
                 name = v.get("fullName", "")
                 ad = v.get("address") or {}
                 city, country = ad.get("city", ""), ad.get("country") or ad.get("state", "")
+                city = {"Stade de l'Aube": "Troyes"}.get(name, city)  # ESPN 이 도시를 Paris 로 잘못 줌 (2027-01-03)
                 if city:
                     pos = _geo(city, country)
         if not pos and not slugs:
